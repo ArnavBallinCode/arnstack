@@ -1,0 +1,30 @@
+{
+  "name": "arnstack",
+  "version": "0.1.0",
+  "description": "ArnavBallinCode's agent skills for shipping changes and teaching.",
+  "author": "ArnavBallinCode",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ArnavBallinCode/arnstack.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ArnavBallinCode/arnstack/issues"
+  },
+  "bin": {
+    "arnstack": "bin/arnstack.mjs"
+  },
+  "files": ["bin/", "skills/", "licenses/", "NOTICE.md"],
+  "engines": {
+    "node": ">=22.20.0"
+  },
+  "scripts": {
+    "test": "node --check bin/arnstack.mjs && node bin/arnstack.mjs --list"
+  },
+  "dependencies": {
+    "skills": "^1.9.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
