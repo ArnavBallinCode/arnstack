@@ -7,7 +7,7 @@ Agent skills for shipping code, preparing fork PRs, and teaching. Maintained by 
 Install the tagged GitHub version with Node.js 22.20 or newer:
 
 ```sh
-npx --yes github:ArnavBallinCode/arnstack#v0.1.0
+npx --yes github:ArnavBallinCode/arnstack#v0.1.1
 ```
 
 The installer uses the Skills CLI to install globally for Codex, Claude Code, and Antigravity. It keeps a shared copy in `~/.agents/skills/` and links it into provider folders. Skills with the same installed names may be replaced. Pass `--list` to see the catalog or `--skill teach` to install an individual skill. Install the whole pack for workflows that call other skills.

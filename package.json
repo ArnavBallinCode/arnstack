@@ -1,6 +1,6 @@
 {
   "name": "arnstack",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ArnavBallinCode's agent skills for shipping changes and teaching.",
   "author": "ArnavBallinCode",
   "license": "MIT",
@@ -14,7 +14,12 @@
   "bin": {
     "arnstack": "bin/arnstack.mjs"
   },
-  "files": ["bin/", "skills/", "licenses/", "NOTICE.md"],
+  "files": [
+    "bin/",
+    "skills/",
+    "licenses/",
+    "NOTICE.md"
+  ],
   "engines": {
     "node": ">=22.20.0"
   },

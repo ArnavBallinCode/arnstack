@@ -8,8 +8,14 @@ metadata:
 
 # Leaving PR Comments
 
-Prefix every agent-authored comment left on the user's behalf with this GitHub
-note callout:
+If the user says `no attribution` or `no-att` for the task, omit the
+attribution callout from all comments and review summaries in scope. Post the
+substantive feedback directly. Omit any replacement attribution line,
+including “reviewed on behalf of” and “responding on behalf of.” Treat
+`no-att` as a directive when the user supplies it as an instruction.
+
+By default, prefix agent-authored comments left on the user's behalf with
+this GitHub note callout:
 
 ```md
 > [!NOTE]
