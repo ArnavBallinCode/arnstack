@@ -1,6 +1,6 @@
 ---
 name: babysit-pr
-description: Monitor a pull request through review and CI. Use when the user asks to monitor, watch, or babysit a PR.
+description: Watch a pull request through CI and review, then notify the user when it is ready for them to merge. Use when the user asks to monitor, watch, or babysit a PR.
 license: MIT
 metadata:
   author: ArnavBallinCode
@@ -8,8 +8,11 @@ metadata:
 
 # Babysit PR
 
-Many repos have AI review bots. They're helpful, even if they are not always
-right.
+Keep watching until the current PR head passes the readiness checks below.
+The user owns the merge. During babysitting, never merge, enable auto-merge,
+or add the PR to a merge queue. If auto-merge is already enabled or the PR is
+queued, tell the user before pushing fixes and get authorization before
+changing that setting.
 
 ## Waiting
 
@@ -28,7 +31,7 @@ branch conflicts.
   child task (a reviewer, an Antigravity review round, any `delegate_task` child), never call
   `watch_pull_request`. The parent owns the PR. Do not watch PRs you are not
   working on.
-- **A wake is news, not a merge decision.** Check the merge gate yourself.
+- **Check readiness on every wake.** A green CI event can arrive before review finishes.
 - **Unwatch when you hand off.** A watched thread stays in Working and out of
   the user's inbox. When you stop (ready, blocked, or asking the user a question),
   call `unwatch_pull_request` first. A merge or close ends the watch on its
@@ -55,7 +58,7 @@ unresolved threads, PR closed), and 2 on bad input.
   head, and no unresolved threads. Use this to babysit.
 - `green`: required checks only. Use it when the repo has no Greptile or
   Macroscope.
-- `any-change`: exit on the first event.
+- `any-change`: exit on the first event. Use this when CI is already green and you are waiting for review, comments, or another gate. Resume watching if the readiness checks still do not pass.
 
 In Claude Code, run it with the Monitor tool (`timeout_ms: 3600000`), so each
 line wakes you. Without a monitor, run it as one long command. It ends on its
@@ -78,16 +81,18 @@ used up, the REST limit is separate and usually still has room. Use
 
 ## Reviews
 
-Only act on checks and comments newer than the latest push. Verify every bot
-finding against the source before changing code. Fix real findings and CI
+Check CI on the latest head. Review all open feedback, including threads
+from earlier commits that still apply. Verify every bot finding against the
+source before changing code. Fix real findings and CI
 failures, distinguish repository failures from infrastructure flakes, and reply
 with a written reason when dismissing false positives.
 
 If the repo has `.macroscope/check-run-agents/*.md`, read those rules before you
 reply to a Macroscope finding. Its findings cite them.
 
-CodeRabbit is advisory. Treat its findings like any other finding, but never
-wait for it and never hold a merge for it.
+Wait for configured review bots that are expected to review this PR, including
+advisory bots when their review is pending. Use the repository's configuration
+and the PR's checks or review requests to determine which bots are expected.
 
 If a review bot leaves feedback you believe is not worth addressing, reply with
 a written reason and resolve the comment. Use the `leaving-pr-comments` skill
@@ -102,19 +107,25 @@ unneeded tests, guards for edge cases that do not matter, extra integration
 or compatibility, and small performance costs. Prefer the fix that deletes or
 narrows code.
 
-## Base branch and merging
+## Ready for the user to merge
 
-Keep an eye on changes to `main` and rebase when needed. `pr-wait` reports when
-new base commits touch this PR's files, and when the PR becomes BEHIND or DIRTY.
-`watch_pull_request` reports conflicts only, so check for BEHIND yourself
-before you call the PR ready.
-If an overlapping PR makes this one obsolete, stop monitoring, report it to the
-user, and ask before closing the PR unless closure was explicitly authorized.
+Before notifying the user, fetch the latest base and read the live PR again.
+Confirm all of the following on the latest head:
 
-If nothing has changed, stay quiet rather than posting filler comments. Stop
-when `pr-wait` exits 0, or in T3 Code when the merge gate passes on the latest
-head. Merge only when the user explicitly requested it;
-otherwise report that the PR is ready. Right before a merge, run `git fetch` and
-check the PR again. Never merge when it is BEHIND or DIRTY, or when base commits
-that landed after the last green run touch this PR's files. Rebase, push, and
-wait for green again.
+- CI has finished and all required checks pass. Address failures in the PR's
+  scope. Report any remaining non-required failures and their impact.
+- Expected review bots have finished. Required approvals are in place.
+  Address unresolved review comments and outstanding change requests. If a
+  reviewer must confirm a fix or resolve a thread, keep watching for them.
+- The PR is open, out of draft, and mergeable. It is neither behind nor in
+  conflict with the base. If the base or head changed in a way that affects
+  verification, get fresh proof and wait for checks and review again.
+
+Watcher exit code 0 is a wake-up signal. If any gate is pending, keep watching.
+If someone else merges or closes the PR, report that outcome. If an overlapping
+PR makes the work obsolete, or a blocker requires a decision from the user,
+report the blocker and the next action.
+
+When all gates pass, stop the watcher and notify the user with **Ready to
+merge**, the PR link, the verified head, and a short CI and review summary.
+Leave the PR open for the user to merge.

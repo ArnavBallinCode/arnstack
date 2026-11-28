@@ -7,7 +7,7 @@ Agent skills for shipping code, preparing fork PRs, and teaching. Maintained by 
 Install the tagged GitHub version with Node.js 22.20 or newer:
 
 ```sh
-npx --yes github:ArnavBallinCode/arnstack#v0.3.0
+npx --yes github:ArnavBallinCode/arnstack#v0.3.1
 ```
 
 The installer uses the Skills CLI to install globally for Codex, Claude Code, and Antigravity. It keeps a shared copy in `~/.agents/skills/` and links it into provider folders. Skills with the same installed names may be replaced. Pass `--list` to see the catalog or `--skill teach` to install an individual skill. Install the whole pack for workflows that call other skills.
@@ -23,7 +23,7 @@ In T3 Code, use **Restart agent session** after an install, then type `$` to fin
 | `file-pr` | Opens a concise PR. |
 | `full-send` | Takes a proven, reviewed change through to merge when explicitly requested. |
 | `full-stop` | Prepares the PR for the user to merge. |
-| `babysit-pr` | Handles CI and review until the PR is ready. |
+| `babysit-pr` | Watches CI and review, then tells you when the PR is ready for you to merge. |
 | `modernise` | Revisits an older PR and rebases it when the change still makes sense. |
 | `agy-loop` | Runs bounded review rounds with Gemini through Antigravity. |
 | `work-later` | Solves an upstream issue in a fork-only PR and leaves it ready for later promotion. |
