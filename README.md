@@ -7,7 +7,7 @@ Agent skills for shipping code, preparing fork PRs, and teaching. Maintained by 
 Install the tagged GitHub version with Node.js 22.20 or newer:
 
 ```sh
-npx --yes github:ArnavBallinCode/arnstack#v0.1.1
+npx --yes github:ArnavBallinCode/arnstack#v0.2.0
 ```
 
 The installer uses the Skills CLI to install globally for Codex, Claude Code, and Antigravity. It keeps a shared copy in `~/.agents/skills/` and links it into provider folders. Skills with the same installed names may be replaced. Pass `--list` to see the catalog or `--skill teach` to install an individual skill. Install the whole pack for workflows that call other skills.
@@ -30,6 +30,7 @@ In T3 Code, use **Restart agent session** after an install, then type `$` to fin
 | `in-your-own-words` | Restates the user's goal and the problem they want to solve. |
 | `handoff` | Writes a context handoff for the next session. |
 | `improve` | Audits a repo and plans improvements for an implementer. |
+| `plan` | Walks through a feature end to end, then files an approved GitHub epic and linked sub-issues. |
 | `teach` | Starts with a high-level design and teaches the codebase through real execution paths. |
 | `teach-coursework` | Tutors university subjects and guides assignments from first principles. |
 
