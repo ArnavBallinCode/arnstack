@@ -1,0 +1,20 @@
+---
+name: debug
+description: Reproduce an unexpected result, isolate its cause and verify a minimal correction.
+license: MIT
+metadata:
+  author: ArnavBallinCode
+---
+
+# Debug
+
+Adapted by arnstack from Superpowers for scoped assignments.
+
+| Phase | Key Activities | Success Criteria |
+|-------|---------------|------------------|
+| **1. Root Cause** | Read errors, reproduce, check changes, gather evidence | Understand WHAT and WHY |
+| **2. Pattern** | Find working examples, compare | Identify differences |
+| **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |
+| **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |
+
+Record the smallest failing input and the expected result. Trace the bad value back across each relevant boundary. Test one hypothesis at a time. If reproduction fails, return the missing evidence. Preserve the failing case and recheck it after an authorized fix. In a read-only assignment stop at the diagnosis.

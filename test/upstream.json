@@ -1,0 +1,116 @@
+{
+  "repository": "https://github.com/kirodotdev/KiroCrew",
+  "revision": "744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9",
+  "files": [
+    {
+      "source": "LICENSE",
+      "file": "licenses/kirocrew.txt",
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "modified": false
+    },
+    {
+      "source": "NOTICE",
+      "file": "licenses/kirocrew-NOTICE.txt",
+      "sha256": "91814baef04c93c3661467443341b561d59344290d52bc28b54d2cb313ef0566",
+      "modified": false
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/goal-conductor/scripts/ledger_entry.py",
+      "file": "skills/orchestrator/scripts/ledger_entry.py",
+      "sha256": "6ca598bdf32a9426e4df577e13b7ed4768627cff38191135b1055cb544ef5413",
+      "modified": false
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/goal-conductor/scripts/accept_eval.py",
+      "file": "skills/orchestrator/scripts/accept_eval.py",
+      "sha256": "64e28b6532e324b9252df5e3707260c854f974792238072115d45b28423416a1",
+      "modified": true
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/team-lead/SKILL.md",
+      "file": "skills/orchestrator/references/team-lead.md",
+      "sha256": "dc38e00e71a4840c54e2ab1acdeca91cefa5f7e26b58b5d5bc8f06bc7dc809d6",
+      "modified": true
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/goal-conductor/SKILL.md",
+      "file": "skills/orchestrator/SKILL.md",
+      "sha256": "52b6dffa941a2b03c2ceb84db24937a9e8fbfc809378b82b2f9ca20dc0860f54",
+      "modified": true
+    },
+    {
+      "source": "skills/self-rca/SKILL.md",
+      "file": "skills/learn/references/corrections.md",
+      "sha256": "fd0c470f0c8529cb928fc5f174fca09dc341fc261ff0fa2cce8531b56efcf664",
+      "modified": true
+    },
+    {
+      "source": "LICENSE",
+      "file": "licenses/superpowers.txt",
+      "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400",
+      "modified": false,
+      "repository": "https://github.com/obra/superpowers",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195"
+    },
+    {
+      "source": "src/kiro_crew/apps/builtins/auto_improvement/agents/engineer.json",
+      "file": "skills/build/SKILL.md",
+      "sha256": "0ac6d94c832c64edbc0e83159795adad69a51f78e31e8bd5d0ea82e9377223d1",
+      "modified": true
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/frontend-design-workflow/SKILL.md",
+      "file": "skills/design/SKILL.md",
+      "sha256": "930cfa9b5c8d62c46ab6f71d9732576cac0635e07b6bd5462a589b366432eed4",
+      "modified": true
+    },
+    {
+      "source": "skills/rubber-duck/SKILL.md",
+      "file": "skills/review/SKILL.md",
+      "sha256": "e438b744e86e87119dfbde5f137ebd0569c3749edf479ef81ef9f64ed65fd9fa",
+      "modified": true
+    },
+    {
+      "source": "skills/systematic-debugging/SKILL.md",
+      "file": "skills/debug/SKILL.md",
+      "sha256": "4dde5f76c1be1fa303299b7396dfe628ea91ed46e77287886894192647ef7ea8",
+      "modified": true,
+      "repository": "https://github.com/obra/superpowers",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195"
+    },
+    {
+      "source": "skills/test-driven-development/SKILL.md",
+      "file": "skills/test/SKILL.md",
+      "sha256": "64b03fce4aee5a97a93160cea8111f3ba13a17b7c001db4bd5836d67fd10705d",
+      "modified": true,
+      "repository": "https://github.com/obra/superpowers",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195"
+    },
+    {
+      "source": "skills/verification-before-completion/SKILL.md",
+      "file": "skills/verify/SKILL.md",
+      "sha256": "2befe7fc55bcadaa3d97dd9e8efeb633d2561c0ebe74c5a8b17c4d9e7e4520b3",
+      "modified": true,
+      "repository": "https://github.com/obra/superpowers",
+      "revision": "522986dabe61efd8bee711a6ffe30df679cf6195"
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/goal-conductor/references/work-items.md",
+      "file": "skills/orchestrator/references/assignment.md",
+      "sha256": "673c4b2f0518f5b882a6d19dae1ca94adbdabbc835494317696bb8109febd3ec",
+      "modified": true
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/goal-conductor/references/round-0.md",
+      "file": "skills/orchestrator/references/assignment.md",
+      "sha256": "ccf37fce6eb8bf2f5400341e8287e9b117cd91b047354166f61459c4a872d14b",
+      "modified": true
+    },
+    {
+      "source": "src/kiro_crew/builtin_skills/goal-conductor/references/verify-done.md",
+      "file": "skills/orchestrator/references/assignment.md",
+      "sha256": "c921689a3e873ef93cf631628638d175adfb7478be0e0d781d1894092ff17e2f",
+      "modified": true
+    }
+  ]
+}

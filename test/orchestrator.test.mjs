@@ -1,0 +1,106 @@
+import assert from 'node:assert/strict'
+import { spawnSync, execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, mkdirSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+
+const read = path => readFileSync(path, 'utf8')
+const upstream = JSON.parse(read('test/upstream.json'))
+const original = read('test/original-skills.txt').trim().split('\n')
+const catalog = [...original, 'orchestrator', 'learn', 'build', 'debug', 'design', 'test', 'review', 'verify']
+const cli = resolve('bin/arnstack.mjs')
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'arnstack-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const home = join(root, 'home')
+  mkdirSync(home)
+  const env = { HOME: home, PATH: process.env.PATH, DISABLE_TELEMETRY: '1', CI: '1' }
+  const run = (cwd, ...args) => spawnSync(process.execPath, [cli, ...args], {
+    cwd, env, encoding: 'utf8', timeout: 30000,
+  })
+  return { root, home, run }
+}
+
+test('packed archive contains original commands, orchestrator, references and upstream notices', () => {
+  const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts']))
+  const files = new Set(pack.files.map(f => f.path))
+  for (const name of catalog) {
+    assert.ok(files.has(`skills/${name}/SKILL.md`), name)
+  }
+  assert.ok(!files.has('skills/conductor/SKILL.md'))
+  for (const script of ['run', 'project', 'orchestrate']) {
+    assert.ok(files.has(`skills/orchestrator/scripts/${script}.mjs`))
+  }
+  for (const { file, sha256, modified } of upstream.files) {
+    assert.ok(files.has(file), file)
+    const hash = createHash('sha256').update(readFileSync(file)).digest('hex')
+    assert.equal(hash === sha256, !modified, file)
+  }
+  assert.ok(read('NOTICE.md').includes(upstream.revision))
+  for (const [, ref] of read('skills/orchestrator/SKILL.md').matchAll(/\]\((references\/[^)]+)\)/g)) {
+    assert.ok(files.has('skills/orchestrator/' + ref), ref)
+  }
+})
+
+test('list and rejected project requests do not install any skills', t => {
+  const { root, home, run } = fixture(t)
+  const list = run(root, '--list')
+  assert.equal(list.status, 0, list.stderr)
+  for (const name of catalog) assert.ok(list.stdout.includes(name), name)
+  for (const flags of [['--yes'], ['--global'], ['-gy']]) {
+    assert.equal(run(root, '--project', ...flags).status, 1)
+  }
+  assert.ok(!existsSync(join(home, '.agents/skills')))
+  assert.ok(!existsSync(join(root, '.agents')))
+})
+
+test('default install stays global, project install stays in the Git root', t => {
+  const { root, home, run } = fixture(t)
+  const repo = join(root, 'repository')
+  execFileSync('git', ['init', '-q', repo])
+  const sub = join(repo, 'nested')
+  mkdirSync(sub)
+  const global = run(sub, '--skill', 'teach', '--yes')
+  assert.equal(global.status, 0, global.stderr + global.stdout)
+  assert.ok(existsSync(join(home, '.agents/skills/teach/SKILL.md')))
+  assert.ok(!existsSync(join(repo, '.agents')))
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const result = run(sub, 'install', '--project', '--skill', attempt === 0 ? 'conductor' : 'orchestrator', '--agent', 'codex', '--yes')
+    assert.equal(result.status, 0, result.stderr + result.stdout)
+  }
+  assert.deepEqual(readdirSync(join(repo, '.agents/skills')), ['orchestrator'])
+  assert.ok(existsSync(join(repo, '.agents/skills/orchestrator/scripts/accept_eval.py')))
+  const helper = join(repo, '.agents/skills/orchestrator/scripts/run.mjs')
+  const env = { HOME: home, PATH: process.env.PATH }
+  execFileSync(process.execPath, [helper, 'run', helper], { cwd: sub, env })
+  assert.match(execFileSync(process.execPath, [helper, 'status'], { cwd: sub, env, encoding: 'utf8' }), /main · plan/)
+  assert.ok(!existsSync(join(sub, '.agents')))
+  assert.ok(!existsSync(join(repo, '.claude')))
+  assert.deepEqual(readdirSync(join(home, '.agents/skills')), ['teach'])
+})
+
+function helper(name, data, ...args) {
+  return JSON.parse(execFileSync('python3', ['-I', '-S', `skills/orchestrator/scripts/${name}.py`, ...args],
+    { input: JSON.stringify(data) }))
+}
+
+test('each acceptance verdict is independent and human decisions stay pending', () => {
+  const items = [
+    { kind: 'file', path: resolve('LICENSE'), exists: true, min_bytes: 1 },
+    { kind: 'file', path: resolve('LICENSE/missing'), exists: true },
+    { kind: 'human_approval' }, { kind: 'cmd' }, { kind: 'edition_check' },
+  ].map((accept, id) => ({ id: String(id), accept }))
+  const { results } = helper('accept_eval', { items })
+  assert.deepEqual(results.map(r => r.verdict), ['pass', 'fail', 'pending', 'refused', 'error'])
+})
+
+test('a running ledger entry survives a round trip and rejects corrupt data', () => {
+  const entry = { accept: { kind: 'human_approval' }, session: 'worker', round: 2,
+    status: 'running', since: '', fails: 1 }
+  const { value } = helper('ledger_entry', entry, 'encode')
+  assert.deepEqual(helper('ledger_entry', { value }, 'decode').entry, entry)
+  assert.equal(helper('ledger_entry', { value: '{' }, 'decode').ok, false)
+})

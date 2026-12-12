@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="590" viewBox="0 0 840 590" role="img" aria-labelledby="title desc">
+  <title id="title">How Arnstack handles an engineering task</title>
+  <desc id="desc">A request reaches the coding agent. Direct mode uses a skill in one session. A team lead can implement or delegate. An orchestrator coordinates sub-agents. The host provides tools and sessions. The CLI tracks private project state. Results stay local unless delivery is authorized.</desc>
+  <defs>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; fill: #162e46; text-anchor: middle }
+      .label { font-size: 13px; font-weight: 700; letter-spacing: 1.6px; fill: #42607a }
+      .heading { font-size: 20px; font-weight: 650 }
+      .body { font-size: 16px; fill: #3d556b }
+      .wire { fill: none; stroke: #5e788e; stroke-width: 2; stroke-linejoin: round; marker-end: url(#tip) }
+      .card { fill: #fff; stroke: #c5d4e2; stroke-width: 1.5 }
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#5e788e"/>
+    </marker>
+  </defs>
+  <rect width="840" height="590" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="31" class="label">YOUR REQUEST</text>
+  <text x="420" y="60" class="heading">A question, bug, feature, pull request or project brief</text>
+  <path class="wire" d="M420 74V95H154V119"/>
+  <path class="wire" d="M420 74V119"/>
+  <path class="wire" d="M420 95H686V119"/>
+  <g transform="translate(28 122)">
+    <rect width="252" height="113" rx="12" class="card"/>
+    <text x="126" y="34" class="heading">Direct</text>
+    <text x="126" y="64" class="body">One session uses the</text>
+    <text x="126" y="86" class="body">skills it needs.</text>
+  </g>
+  <g transform="translate(294 122)">
+    <rect width="252" height="113" rx="12" class="card"/>
+    <text x="126" y="34" class="heading">Team lead</text>
+    <text x="126" y="64" class="body">Handles small tasks and</text>
+    <text x="126" y="86" class="body">delegates larger ones.</text>
+  </g>
+  <g transform="translate(560 122)">
+    <rect width="252" height="113" rx="12" class="card"/>
+    <text x="126" y="34" class="heading">Orchestrator</text>
+    <text x="126" y="64" class="body">Assigns work and verifies</text>
+    <text x="126" y="86" class="body">sub-agent results.</text>
+  </g>
+  <path class="wire" d="M154 235V263"/>
+  <path class="wire" d="M420 235V263"/>
+  <path class="wire" d="M686 235V263"/>
+  <rect x="28" y="266" width="784" height="80" rx="12" fill="#163653"/>
+  <text x="420" y="297" class="label" style="fill:#99d7fc">SHARED SKILLS</text>
+  <text x="420" y="325" style="font-size:18px;fill:white">Plan · Build · Debug · Design · Review · Test · Verify · Learn · Deliver</text>
+  <path class="wire" d="M220 346V375" marker-start="url(#tip)"/>
+  <path class="wire" d="M620 346V375" marker-start="url(#tip)"/>
+  <rect x="28" y="378" width="384" height="88" rx="12" class="card"/>
+  <text x="220" y="410" class="heading">Coding host</text>
+  <text x="220" y="439" class="body">Sessions, permissions, Git and tools</text>
+  <rect x="428" y="378" width="384" height="88" rx="12" class="card"/>
+  <text x="620" y="410" class="heading">Arnstack CLI</text>
+  <text x="620" y="439" class="body">Project facts, task state and evidence</text>
+  <path class="wire" d="M420 346V497"/>
+  <rect x="28" y="500" width="784" height="66" rx="12" fill="#daf3eb" stroke="#95d7c5"/>
+  <text x="420" y="527" class="heading" style="fill:#105646">Answer, verified change or handoff</text>
+  <text x="420" y="550" class="body" style="fill:#205b51">Publishing and merging follow your explicit instructions.</text>
+</svg>

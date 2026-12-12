@@ -1,0 +1,212 @@
+import { createHash, randomUUID } from 'node:crypto'
+import { execFileSync } from 'node:child_process'
+import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { dirname, join, resolve, sep, parse } from 'node:path'
+import { parseArgs } from 'node:util'
+
+const base = join(homedir(), '.arnstack')
+const hash = data => createHash('sha256').update(data).digest('hex')
+const choices = {
+  mode: ['direct', 'team-lead', 'orchestrator'],
+  effort: ['balanced', 'economy', 'thorough'],
+  learning: ['private', 'review', 'off'],
+}
+const defaults = Object.fromEntries(Object.entries(choices).map(([key, options]) => [key, options[0]]))
+
+export function read(path) {
+  const stat = lstatSync(path, { throwIfNoEntry: false })
+  if (!stat) return
+  if (!stat.isFile()) throw Error('Expected a regular arnstack state file.')
+  return JSON.parse(readFileSync(path, 'utf8'))
+}
+
+function projectPath(root) {
+  // A new checkout at the same address must not inherit an old checkout's notes.
+  const { dev, ino, birthtimeNs } = statSync(root, { bigint: true })
+  return join(base, 'projects', hash(JSON.stringify([root, String(dev), String(ino), String(birthtimeNs)])))
+}
+
+export function projectRoot(start = process.cwd()) {
+  let dir = realpathSync(start)
+  while (true) {
+    if (existsSync(join(projectPath(dir), 'project.json'))) return dir
+    if (existsSync(join(dir, '.git'))) {
+      const git = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: dir, encoding: 'utf8', stdio: 'pipe' })
+      if (realpathSync(git.replace(/\r?\n$/, '')) !== dir) throw Error('Ambiguous Git root.')
+      return dir
+    }
+    if (dirname(dir) === dir) return
+    dir = dirname(dir)
+  }
+}
+
+export function update(dir, name, transform) {
+  for (const path of [base, join(base, 'projects'), dir]) {
+    if (!existsSync(path)) mkdirSync(path, { mode: 0o700 })
+    const stat = lstatSync(path)
+    if (!stat.isDirectory() || (process.platform !== 'win32' && (stat.mode & 0o077))) {
+      throw Error(`Expected a private directory at ${path} (mode 700).`)
+    }
+  }
+  const path = join(dir, name)
+  const lock = path + '.lock'
+  const temp = path + '.' + randomUUID()
+  mkdirSync(lock, { mode: 0o700 })
+  try {
+    const next = transform(read(path))
+    writeFileSync(temp, JSON.stringify(next, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+    renameSync(temp, path)
+    return next
+  } finally {
+    rmSync(temp, { force: true })
+    rmSync(lock, { recursive: true })
+  }
+}
+
+export function revision(root) {
+  if (!existsSync(join(root, '.git'))) return null
+  try {
+    return execFileSync('git', ['rev-parse', '--verify', 'HEAD'], {
+      cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+  } catch { return null }
+}
+
+// Persist only known facts. Never execute, interpolate or store script bodies.
+function discover(root) {
+  const facts = {}
+  for (const file of ['package.json', 'pyproject.toml', 'Cargo.toml', 'go.mod', 'AGENTS.md', 't3.json']) {
+    const path = join(root, file)
+    const stat = lstatSync(path, { throwIfNoEntry: false })
+    if (!stat?.isFile() || stat.size > 1024 * 1024) continue
+    const bytes = readFileSync(path)
+    const fact = { sha256: hash(bytes) }
+    if (file === 'package.json') {
+      let scripts
+      try { scripts = JSON.parse(bytes).scripts } catch { continue }
+      fact.scripts = ['build', 'test', 'lint', 'dev', 'typecheck'].filter(key => typeof scripts?.[key] === 'string')
+    }
+    facts[file] = fact
+  }
+  return facts
+}
+
+function refresh(root, current) {
+  const facts = discover(root)
+  if (JSON.stringify(current.facts) === JSON.stringify(facts)) return current
+  return { ...current, facts, observedAt: new Date().toISOString(), revision: revision(root) }
+}
+
+function init(args) {
+  const { values, positionals } = parseArgs({
+    args, allowPositionals: true, options: {
+      mode: { type: 'string' }, effort: { type: 'string' }, learning: { type: 'string' },
+      'dry-run': { type: 'boolean' },
+    },
+  })
+  if (positionals.length > 1) throw Error('Expected at most one project directory.')
+  const { 'dry-run': preview, ...overrides } = values
+  if (overrides.mode === 'conductor') overrides.mode = 'orchestrator'
+  for (const [key, value] of Object.entries(overrides)) {
+    if (!choices[key].includes(value)) throw Error(`Choose --${key} from ${choices[key].join(', ')}.`)
+  }
+  const target = resolve(positionals[0] ?? projectRoot() ?? '.')
+  if (!existsSync(target)) {
+    if (preview) return { root: target, createDirectory: true, ...defaults, ...overrides }
+    mkdirSync(target, { recursive: true })
+  }
+  const root = realpathSync(target)
+  if (root === parse(root).root || !statSync(root).isDirectory() || base === root || base.startsWith(root + sep) || root.startsWith(base + sep)) {
+    throw Error('Choose a project directory separate from the private store.')
+  }
+  const dir = projectPath(root)
+  const configure = previous => {
+    const state = { ...defaults, facts: {}, ...previous, root, ...overrides }
+    if (state.mode === 'conductor') state.mode = 'orchestrator'
+    return state.learning === 'private' ? refresh(root, state) : state
+  }
+  const state = preview ? configure(read(join(dir, 'project.json'))) : update(dir, 'project.json', configure)
+  return { root, mode: state.mode, learning: state.learning, effort: state.effort, preview: !!preview,
+    sources: state.learning === 'off' ? [] : Object.keys(state.facts) }
+}
+
+function memory(root, dir, state, args) {
+  const [action = 'show', option, approval, ...extra] = args
+  if (extra.length) throw Error('Unexpected memory arguments.')
+  if (action === 'forget' && !option) {
+    return update(dir, 'project.json', current => {
+      const { observedAt, revision, ...rest } = current
+      return { ...rest, facts: {} }
+    })
+  }
+  if (state.learning === 'off') throw Error('Learning is off for this project.')
+  if (action === 'scan' && (!option || option === '--approve')) {
+    const candidate = refresh(root, state)
+    const fingerprint = hash(JSON.stringify([root, candidate.facts]))
+    if (state.learning === 'review' && !option) return { preview: true, facts: candidate.facts, fingerprint }
+    if (option && approval !== fingerprint) throw Error('Review the current scan before approving.')
+    return update(dir, 'project.json', current => {
+      if (JSON.stringify(current) !== JSON.stringify(state)) throw Error('Project settings changed. Review again.')
+      return candidate
+    })
+  }
+  if (action !== 'show' || option) throw Error('Use memory show, scan [--approve <fingerprint>] or forget.')
+  const live = discover(root)
+  if (state.mode === 'conductor') state.mode = 'orchestrator'
+  const stale = Object.keys(state.facts).filter(key => live[key]?.sha256 !== state.facts[key].sha256)
+  const facts = Object.fromEntries(Object.entries(state.facts).filter(([key]) => !stale.includes(key)))
+  return { ...state, facts, stale }
+}
+
+export function context() {
+  const root = projectRoot()
+  const dir = root && projectPath(root)
+  const state = dir && read(join(dir, 'project.json'))
+  if (!state || state.root !== root) throw Error('Run arnstack init in this project first.')
+  return { root, dir, state }
+}
+
+export function projectCommand([command, ...args]) {
+  if (command === 'init') return init(args)
+  const { root, dir, state } = context()
+  if (command === 'memory') return memory(root, dir, state, args)
+  return checkpoint(root, dir, args)
+}
+
+// One coordinator per goal. Optimistic versions prevent an old session from replacing a newer brief.
+function checkpoint(root, dir, [action, goal, ...extra]) {
+  if (!['save', 'show'].includes(action) || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(goal ?? '') || extra.length) {
+    throw Error('Use checkpoint save|show <goal-id> with a lowercase identifier.')
+  }
+  const file = 'goal-' + goal + '.json'
+  const head = revision(root)
+  if (action === 'show') {
+    const saved = read(join(dir, file))
+    if (!saved) throw Error('No checkpoint for this goal.')
+    return { ...saved, revisionChanged: !head || saved.revision !== head }
+  }
+  if (process.stdin.isTTY) throw Error('Pipe a checkpoint JSON document on standard input.')
+  const input = readFileSync(0, 'utf8')
+  if (input.length > 64000) throw Error('Checkpoint is too large.')
+  const { version, items } = JSON.parse(input)
+  const fields = ['id', 'mode', 'condition', 'status', 'handle', 'evidence', 'revision']
+  const modes = ['build', 'debug', 'design', 'review', 'test']
+  const statuses = ['queued', 'running', 'blocked', 'reported', 'accepted', 'rejected']
+  if (!Array.isArray(items) || !items.length || new Set(items.map(i => i?.id)).size !== items.length) {
+    throw Error('Provide a nonempty list of items with unique IDs.')
+  }
+  for (const item of items) {
+    if (!item || !item.id || !item.condition || !modes.includes(item.mode) || !statuses.includes(item.status)
+      || (item.status === 'running' && !item.handle)
+      || (item.status === 'accepted' && (!item.evidence || !item.revision))
+      || Object.entries(item).some(([key, value]) => !fields.includes(key) || typeof value !== 'string'
+        || !value.trim() || value.length > 512 || /[\r\n]/.test(value))) {
+      throw Error('Invalid item. Running items require a handle and accepted items require evidence and a revision.')
+    }
+  }
+  return update(dir, file, current => {
+    if ((current?.version ?? 0) !== version) throw Error('Checkpoint changed. Read the latest version before saving.')
+    return { version: version + 1, revision: head, items }
+  })
+}

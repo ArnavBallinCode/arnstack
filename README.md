@@ -1,55 +1,513 @@
-# arnstack
+# Arnstack v1.0: Portable Software Engineering System
 
-Agent skills for shipping code, preparing fork PRs, and teaching. Maintained by ArnavBallinCode.
+A harness-agnostic software engineering system that combines curated skills, adaptive multi-agent orchestration, private repository intelligence and continuous learning on top of existing coding agents.
 
-## Install
+Use Arnstack to investigate a failing test, understand a new codebase, ship a feature, or pick up a pull request (PR) after a break. **Start with a question or a task.** A requirements document is optional.
 
-Install the tagged GitHub version with Node.js 22.20 or newer:
+**Version note.** This README describes the development checkout targeting v1.0. The [v0.3.1 release](https://github.com/ArnavBallinCode/arnstack/releases/tag/v0.3.1) contains the original 16 skills. The checkout adds eight skills, project setup, private project facts and resumable runs.
+
+[Quick start](#quick-start) · [Architecture](#architecture) · [Examples](#everyday-workflows) · [Agent count](#how-many-sub-agents-run) · [Review](#how-review-works) · [All 24 skills](#skill-catalog) · [Commands](#command-reference) · [Privacy](#privacy-and-storage) · [Troubleshooting](#troubleshooting)
+
+## Quick start
+
+Arnstack has two interfaces. In **agent chat**, a skill gives your coding agent a procedure to follow. In a **terminal**, the command-line interface (CLI) installs skills and manages project settings, facts and work in progress.
+
+### 1. Make the CLI available
+
+You need Node.js 22.20 or newer, npm and Git. From the root of this Arnstack checkout, run the following in Bash or Zsh. The function below is available for this terminal session.
+
+```sh
+npm ci
+export ARNSTACK_CLI="$PWD/bin/arnstack.mjs"
+function arnstack() {
+  node "$ARNSTACK_CLI" "$@"
+}
+```
+
+### 2. Choose where to install skills
+
+**For one repository**, change to that repository and run:
+
+```sh
+arnstack init --dry-run
+arnstack init
+arnstack install --project
+```
+
+**For all your projects**, run the following once instead:
+
+```sh
+arnstack install --global
+```
+
+You can also install only the skills you use. For example, try debugging and verification in one project with Codex.
+
+```sh
+arnstack install --project --agent codex --skill debug test verify
+```
+
+The installer targets Codex, Claude Code and Antigravity by default. Review same-name conflicts before confirming. An install can replace matching skills. For workflows that call other skills, install the whole pack.
+
+### 3. Try a task in chat
+
+Restart the agent session after installation. In T3 Code, select **Restart agent session** and type `$` to find skills. Other hosts may expose a different picker or command syntax. The examples below use T3 chat syntax.
+
+```text
+$debug The checkout test fails only when the whole suite runs.
+Reproduce it, explain the cause and add a regression test. Keep the changes local.
+```
+
+The agent should reproduce the failure, compare the isolated and full-suite runs, and check the fix against both. You can do this in one session without creating a plan, launching sub-agents or opening a PR.
+
+<details>
+<summary>Starting a new project or using the earlier release</summary>
+
+To create an empty project directory and save private preferences before Git exists, choose a new path and run:
+
+```sh
+arnstack init ./my-app --mode team-lead
+cd my-app
+arnstack install --project
+```
+
+Initialization leaves application scaffolding, Git initialization and remote creation to you or your chosen tools. If a framework generator needs an empty directory, run it before installing project skills.
+
+For the original global skill pack only, use the older tag:
 
 ```sh
 npx --yes github:ArnavBallinCode/arnstack#v0.3.1
 ```
 
-The installer uses the Skills CLI to install globally for Codex, Claude Code, and Antigravity. It keeps a shared copy in `~/.agents/skills/` and links it into provider folders. Skills with the same installed names may be replaced. Pass `--list` to see the catalog or `--skill teach` to install an individual skill. Install the whole pack for workflows that call other skills.
+That tag predates the project and orchestration commands below.
 
-In T3 Code, use **Restart agent session** after an install, then type `$` to find the skills for the active provider.
+</details>
 
-## Skills
+## Architecture
 
-| Skill | What it does |
-| --- | --- |
-| `takeover` | Continues an existing branch, PR, or agent handoff. |
-| `leaving-pr-comments` | Guides GitHub review comments and replies. |
-| `file-pr` | Opens a concise PR. |
-| `full-send` | Takes a proven, reviewed change through to merge when explicitly requested. |
-| `full-stop` | Prepares the PR for the user to merge. |
-| `babysit-pr` | Watches CI and review, then tells you when the PR is ready for you to merge. |
-| `modernise` | Revisits an older PR and rebases it when the change still makes sense. |
-| `agy-loop` | Runs bounded review rounds with Gemini through Antigravity. |
-| `work-later` | Solves an upstream issue in a fork-only PR and leaves it ready for later promotion. |
-| `in-your-own-words` | Restates the user's goal and the problem they want to solve. |
-| `handoff` | Writes a context handoff for the next session. |
-| `improve` | Audits a repo and plans improvements for an implementer. |
-| `plan` | Walks through a feature end to end, then files an approved GitHub epic and linked sub-issues. |
-| `reconcile-epic` | Reviews open PRs and updates progress across a partially delivered GitHub epic. |
-| `teach` | Starts with a high-level design and teaches the codebase through real execution paths. |
-| `teach-coursework` | Tutors university subjects and guides assignments from first principles. |
+![A task goes to a direct session, a team lead or an orchestrator. They use shared skills, host tools and optional private CLI state to return an answer, a verified change or a handoff.](docs/architecture.svg)
 
-`agy-loop` needs a configured Antigravity Gemini reviewer. In T3 Code, the provider must support review delegation. The PR workflows need GitHub access, and the standalone PR watcher uses Python 3.
+| Who does the work? | Use it when | What happens |
+|---|---|---|
+| **Direct** | You need an explanation, a scoped fix or a review. | One session loads the relevant skill and returns the result. This is the default preference. |
+| **Team lead** | Part of the work is small enough to do immediately. | The lead can edit code and assign independent pieces to authorized sub-agents. |
+| **Orchestrator** | Work has dependencies, several owners or independent acceptance checks. | The parent plans, assigns and verifies. Sub-agents implement the changes. |
 
-## Versioned npm installs
+A **sub-agent** owns one assignment. Build, debug and design assignments can change files within scope. Independent review reports findings. Independent testing exercises behavior without editing product code. A fresh session checks the author's work.
 
-Once the package is published to npm, use `npx arnstack` for a one-off install. To track package versions in a project, add arnstack as a dev dependency and run its local installer:
+The **host** is the coding environment running your agent. It supplies models, permissions, sessions and tools. In T3 Code, Arnstack uses available worktrees, delegation, handoffs, PR watches, check logs and authorized browser or device tools. T3 controls cleanup of its worktrees. On other hosts, the skills use available native tools. If a required check cannot run, the agent should identify the gap.
 
-```sh
-npm install --save-dev arnstack
-npm exec -- arnstack
+The **CLI** stores project preferences, tracks assignments and checks transitions. Your host decides what an agent can actually do. Choosing a mode does not grant permissions. You can use individual skills without the CLI running in the background.
+
+[Agent and skill mapping](docs/agents-and-skills.md) · [T3 integration](skills/orchestrator/references/t3.md) · [Implementation roadmap](docs/implementation-plan.md)
+
+## Everyday workflows
+
+Pick the outcome you want. The examples use a fictional orders project. Replace issue and PR numbers with ones from your repository. Skill names describe the procedure a session follows. **Using four skills can still mean one agent.**
+
+- [Fix an issue and open a PR](#fix-an-issue-and-open-a-pr)
+- [Triage several issues with a team lead](#triage-several-issues-with-a-team-lead)
+- [Build a feature from a BRD](#build-a-feature-from-a-brd)
+- [Review a PR and handle a failed check](#review-a-pr-and-handle-a-failed-check)
+- [Resume a half-finished epic](#resume-a-half-finished-epic)
+- [How many sub-agents run?](#how-many-sub-agents-run) · [How review works](#how-review-works)
+
+### Fix an issue and open a PR
+
+```text
+$debug Solve issue #42 in this repository. CSV exports lose the filters
+when I move to page 2. Add a regression test, verify the fix and use
+$file-pr to open a PR linked to #42. Leave it open for me.
 ```
 
-Commit the manifest and lockfile. Enable npm version updates for that directory in the consuming repository's Dependabot configuration. After accepting an update, rerun the installer to refresh the agents' skills. A one-off `npx` invocation adds no dependency for Dependabot to track.
+**Expected shape: one session, zero sub-agents.** The bug, test and fix share one code path. The same session can follow each procedure below. This is an example sequence you can request, rather than an automatic chain triggered by `$debug`.
 
-## Release
+| Step | Skill or tool | What the session does |
+|---|---|---|
+| Establish scope | Host GitHub tools | Read #42, discussion, existing PRs and contribution rules. Confirm whether the export should contain all matching rows or only the current page. |
+| Reproduce | `debug` | Filter by paid orders, move to page 2 and export. Compare the list and export requests to see where the filter disappears. |
+| Protect the behavior | `test` | Add a case with paid and unpaid rows across two pages. Confirm it fails because the export includes an unpaid row. |
+| Fix | `build` | Reuse the filter serialization already used by the list request. Leave unrelated pagination code alone. |
+| Prove it | `verify` | Run the failing case again, check unfiltered export and run the relevant suite. Say whether the browser path was exercised. |
+| Deliver | `file-pr` | Inspect the diff, check for an existing PR, link #42 and summarize the evidence. Return the PR URL. |
 
-Bump the version, commit the updated manifest and lockfile, and push a matching `v<version>` tag. Publish the first version with an authorized npm account or configure an [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) for `publish.yml`. For tagged releases, the workflow validates the tag and package before publishing.
+For a local patch, replace the last sentence with “Keep changes local. Do not push.” For a fork-only contribution, start with `$work-later Solve upstream issue #42 in my fork`. To request independent review, specify a fresh session or use the managed workflow below.
 
-See [NOTICE](NOTICE.md) for upstream credits and license notices.
+### Triage several issues with a team lead
+
+```text
+$orchestrator Use team-lead mode for issues #42, #43 and #57.
+Group related fixes, use at most two sub-agents at once and keep changes local.
+```
+
+The lead reads the issues and linked PRs. It finds that #42 and #43 both lose the same filter, while #57 concerns duplicate receipt emails. The lead can handle the classification immediately. The two fixes require separate investigations.
+
+| Owner | Skills | Assignment and evidence |
+|---|---|---|
+| Parent acting as team lead | `orchestrator` with the [team-lead rules](skills/orchestrator/references/team-lead.md), `verify` | Group the issues, check for overlapping files, assign work and reconcile results. |
+| Sub-agent A | `debug`, `test`, `build` | Fix #42 and #43 together. Return the failing and passing filter cases for both entry points. |
+| Sub-agent B | `debug`, `test`, `build` | Fix #57 in the receipt handler. Replay an event twice and demonstrate that only one email is queued. |
+
+Three issue numbers yield **two implementation assignments**. If both require the same shared module, the lead can combine the work or sequence it. The parent handles status, decisions and the final summary. An authorized multi-item plan also gets a fresh plan review before implementation. A file-backed run adds the final checks described below.
+
+### Build a feature from a BRD
+
+Suppose `BRD.md` asks for filtered CSV export, a visible retry when a download fails, and identical results from the API and dashboard. Start in chat:
+
+```text
+$orchestrator Implement BRD.md. Use up to two sub-agents at once.
+Check the plan first, then independently review and test the integrated result.
+Keep delivery local and tell me which requirements passed.
+```
+
+The parent reads the business requirements document (BRD) and the current export path. It checks relevant project facts with `learn` if enabled. It settles the endpoint, filter names, CSV format and error response before splitting work. A separate `$plan` session is useful if you want to review alternatives or publish issues first.
+
+**One possible schedule with two slots** is shown below. The labels A–F identify example sessions. They are not additional agent types or model names.
+
+| Round | Session and item | Skill | What must be true before the parent accepts it |
+|---|---|---|---|
+| 1 | A · `plan-review` | `review` | The plan covers the BRD, including empty exports and failed downloads. The API and UI can work independently against the agreed contract. |
+| 2 | B · `api` | `build`, `test` | The endpoint respects permissions and filters. Quoted fields and an empty result produce valid CSV. |
+| 2 | C · `ui` | `design`, `build` | The dashboard sends the current filters and handles loading, error and retry against a fixture of the agreed API. |
+| 3 | D · `integrate` | `build`, `verify` | After B and C pass, the real endpoint and dashboard work together. A retry retains the filters. |
+| 4 | E · `review` | `review` | A fresh session checks the integrated diff against the BRD and reports concrete defects without editing. |
+| 4 | F · `test` | `test` | A different fresh session exercises the working feature, including an empty result, a failed request and a retry. |
+
+The parent uses `verify` throughout. It checks evidence before accepting each result, records the handoff and says which requirements remain open. In this example **six assignments run in four rounds, with at most two active at once**. The orchestrator is the parent. If the API contract is still changing, the UI may need to wait for the API instead.
+
+<details>
+<summary>See the exact plan and CLI output for this example</summary>
+
+The parent normally runs these commands. To reproduce the schedule manually, use a fresh goal in a checkout containing `BRD.md`. Do not submit a second plan if the agent already registered one.
+
+```sh
+arnstack run BRD.md --goal orders --parallel 2
+arnstack flow plan --goal orders <<'JSON'
+{
+  "design": "Agree on filter parameters and the CSV response first. Use a matching UI fixture until integration.",
+  "items": [
+    {"id":"api","mode":"build","requirement":"R1","condition":"Export only authorized matching orders, including quoted and empty cases"},
+    {"id":"ui","mode":"design","requirement":"R2","condition":"Show a retry action and preserve filters after a failed download"},
+    {"id":"integrate","mode":"build","requirement":"R3","condition":"The dashboard downloads the same rows as the API after retry","after":["api","ui"]}
+  ]
+}
+JSON
+```
+
+The CLI inserts `plan-review`, `review` and `test`. At the start of each round, before its assignments start, `arnstack status --goal orders` can show these successive summaries:
+
+```text
+orders · work · 0/6 · next plan-review
+orders · work · 1/6 · next api, ui
+orders · work · 3/6 · next integrate
+orders · work · 4/6 · next review, test
+orders · delivery · 6/6 · verify delivery and record handoff
+```
+
+Use `arnstack flow brief ui --goal orders` to retrieve only the UI assignment and its prerequisites. See [agent commands](#context-and-token-use) for reporting results and retries.
+
+</details>
+
+### Review a PR and handle a failed check
+
+```text
+$review Review PR #88 against issue #42. Report findings here.
+Check pagination, permissions and retry behavior. Do not edit or post.
+```
+
+The reviewer compares the current head with the actual base and follows filters through the request and export handler. A useful finding identifies the trigger, location and consequence. For example, “The retry handler rebuilds the URL without the paid filter. After one failed request, retry exports unpaid orders too.” The reviewer should include the actual file and line and distinguish a reproduced failure from a suspected one.
+
+For a managed run, suppose F reproduces this defect after E finished reviewing. The parent rejects the failed test attempt with the reproduction, lets any active dependent work settle and reopens `ui`. That requeues integration and downstream checks. The API result can stand if its contract still holds. After the fix, the parent requests fresh review and test sessions on the integrated change. A passing result on the previous checkout cannot close the new attempt.
+
+For an existing PR, you can instead ask `$takeover Fix the confirmed retry bug on PR #88`. After verifying the fix, use `$babysit-pr` to monitor checks and feedback. Ask explicitly before expecting any public review or merge.
+
+### Resume a half-finished epic
+
+```text
+$reconcile-epic Review epic #100 and its child issues. Report only.
+Show which PRs reached main, which need changes and what to do next.
+```
+
+1. `reconcile-epic` follows the linked issues and PRs. A PR merged into a feature branch can still be waiting for delivery to the default branch.
+2. The session checks the current diff, CI and unresolved feedback for each open PR. It separates verified defects from missing checks or pending review.
+3. The parent returns a progress summary and the next dependency to unblock. If you authorize public updates later, `leaving-pr-comments` guides review wording.
+4. Use `handoff` to transfer the summary or `takeover` to continue a specific branch. For a managed run, use `arnstack resume --goal orders` in the same checkout and reconcile live handles before assigning replacements.
+
+### How many sub-agents run?
+
+**The agent judges complexity. The CLI enforces limits on registered assignments.** There is no numeric complexity score, automatic model picker or fixed number of agents per issue.
+
+| Decision | Current rule |
+|---|---|
+| Keep work in one session? | Prefer direct mode for a scoped task. A team lead keeps a small item when it has one acceptance condition, fits in the current turn and requires no outside wait. |
+| Split it? | Give each substantial outcome a clear owner and a check. Group steps of the same change. Separate work that can proceed independently. A subsystem lead is useful only when it owns several related tasks. |
+| What can start now? | An item is ready when all IDs in `after` are accepted. The CLI counts both running items and reports awaiting a decision against the limit. |
+| How many slots? | Economy allows 1, Balanced 2 and Thorough 4. Override with `--parallel 1` through `--parallel 12` when starting a run. These are ceilings per goal. |
+| What can reduce that number? | Available host sessions, permissions, overlapping edits and reported token usage. Once the configured budget is reached, the CLI pauses new starts. |
+
+For example, with a cap of four, two running assignments and one report awaiting acceptance, only **one** slot is free. Even that slot stays idle when no dependency is satisfied. The CLI lists ready IDs. The host launches sessions and the parent registers their handles. For a managed run with one implementation item, expect three assignments including final review and test. With two or more implementation items, add plan review as well. Retries can require more sessions.
+
+The [assignment guide](skills/orchestrator/references/assignment.md) adapts Kiro Crew's [issue triage](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor/references/work-items.md) and [capacity guidance](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor/references/round-0.md). Crew can query its own runtime for capacity. Arnstack relies on the host for availability and the CLI for the configured cap.
+
+### How review works
+
+| Request or stage | Who checks it | What the result means |
+|---|---|---|
+| Direct `$review` | The current session | A report of findings. Ask for a separate session if you need independence from the author. |
+| Managed plan with multiple items | A fresh sub-agent using `review` | Checks requirements, assumptions and dependencies before implementation. A rejected plan can be revised before coding starts. |
+| Managed final review and test | Distinct sub-agents using `review` and `test` | One inspects the diff. The other exercises behavior. Neither edits product code. Both are required even for one implementation item. |
+| Parent acceptance | The orchestrator using `verify` and relevant host checks | Checks the reported evidence against the original condition. A report alone does not pass. |
+| `$agy-loop`, `$full-stop` or `$full-send` | Gemini through Antigravity | A separate review workflow. The parent verifies findings, fixes confirmed issues and asks a fresh reviewer to recheck the current diff, up to three rounds by default. |
+
+The CLI checks distinct recorded handles, attempt numbers, dependencies and the checkout snapshot. The host supplies the real sessions. The parent decides whether the evidence proves the outcome. For example, a green unit test cannot establish that the browser displayed the right download. The optional [acceptance helpers](skills/orchestrator/references/acceptance.md) check specific conditions when invoked. They do not run every project test automatically.
+
+Arnstack keeps both final checks in managed runs. [Crew's original review procedure](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor/references/verify-done.md) allows a lighter path for single items and work already reviewed by CI. Use direct mode for a quick fix when you do not need the managed process.
+
+### Choose how far to take a change
+
+| Chat request | Expected stopping point |
+|---|---|
+| `$review Check this branch.` | Findings in chat. No edits or public comments. |
+| `$file-pr Open a PR for these changes.` | A PR is open for review. |
+| `$babysit-pr Watch PR #42.` | The agent reports readiness or a blocker and leaves merging to you. |
+| `$full-stop Prepare this branch for me to merge.` | The agent handles review, fixes, publication and monitoring. It leaves the PR open without auto-merge. |
+| `$full-send Take this change through merge.` | The agent merges only after the required evidence, review and repository checks pass. |
+| `$work-later Solve issue #42 in my fork.` | Both branches of the PR stay in your fork for later promotion. |
+
+**Use full-send only when you intend to authorize a merge.** Full-stop can still commit, push, rebase and change PR settings. For local-only work, ask to keep changes local. GitHub workflows require the relevant repository access. Full-send and full-stop require the configured Antigravity Gemini review through `agy-loop`. Missing review access leaves that step blocked.
+
+### Switch sessions or providers
+
+Ask `$handoff` to summarize the goal, decisions, current state and remaining work. In the next session use `$takeover` with the handoff, branch or PR. For a managed run, use `arnstack resume` in the same checkout. Check which tasks are still running before assigning replacements.
+
+## Skill catalog
+
+Each name links to the instructions the agent reads. These are **chat skills**. For example, use `$debug` in chat rather than typing `arnstack debug` in a shell.
+
+### Engineering and coordination
+
+| Skill | Use it to |
+|---|---|
+| [plan](skills/plan/SKILL.md) | Walk through a feature and draft an epic with linked tasks. |
+| [orchestrator](skills/orchestrator/SKILL.md) | Coordinate a goal, assign sub-agents and verify evidence. |
+| [build](skills/build/SKILL.md) | Implement a scoped change using repository conventions. |
+| [debug](skills/debug/SKILL.md) | Reproduce a failure and test a root-cause hypothesis. |
+| [design](skills/design/SKILL.md) | Work through interface states, accessibility and first-use usability. |
+| [test](skills/test/SKILL.md) | Exercise behavior independently or write regression tests when assigned. |
+| [review](skills/review/SKILL.md) | Check assumptions, plans and diffs for concrete defects. |
+| [verify](skills/verify/SKILL.md) | Match completion claims to fresh evidence. |
+
+### GitHub and delivery
+
+| Skill | Use it to |
+|---|---|
+| [file-pr](skills/file-pr/SKILL.md) | Check the branch and open a concise PR. |
+| [babysit-pr](skills/babysit-pr/SKILL.md) | Watch continuous integration (CI) and review feedback until handoff. |
+| [full-stop](skills/full-stop/SKILL.md) | Prepare a reviewed PR for a human merge. |
+| [full-send](skills/full-send/SKILL.md) | Carry an explicitly authorized change through merge. |
+| [work-later](skills/work-later/SKILL.md) | Prepare a fork-only PR. |
+| [modernise](skills/modernise/SKILL.md) | Reassess an older PR and update its branch when appropriate. |
+| [agy-loop](skills/agy-loop/SKILL.md) | Get Gemini review through Antigravity, fix findings and recheck, up to three rounds by default. |
+| [leaving-pr-comments](skills/leaving-pr-comments/SKILL.md) | Format authorized GitHub comments. Use `no-att` or `no attribution` to omit the attribution note. |
+| [reconcile-epic](skills/reconcile-epic/SKILL.md) | Reconcile linked issues, merged work, open PRs and outstanding decisions. |
+
+### Context, learning and handoff
+
+| Skill | Use it to |
+|---|---|
+| [learn](skills/learn/SKILL.md) | Inspect or refresh private project facts and investigate corrections. |
+| [handoff](skills/handoff/SKILL.md) | Prepare a compact transfer document for the next session. |
+| [takeover](skills/takeover/SKILL.md) | Continue a branch, PR or previous agent's work. |
+| [improve](skills/improve/SKILL.md) | Audit a codebase and prioritize changes without editing its source. |
+| [in-your-own-words](skills/in-your-own-words/SKILL.md) | Check that the agent understands your goal before acting. |
+| [teach](skills/teach/SKILL.md) | Learn a codebase through architecture and real execution paths. |
+| [teach-coursework](skills/teach-coursework/SKILL.md) | Study a subject or work through an assignment from first principles. |
+
+## Command reference
+
+### Installation and project setup
+
+| Command | Effect |
+|---|---|
+| `arnstack --help` or `-h` | Print command syntax. |
+| `arnstack --list` or `-l` | List the bundled skills without installing them. |
+| `arnstack install --global` or `-g` | Install for the current user. Running `arnstack` alone also starts a global install. |
+| `arnstack install --project` | Install at the nearest initialized directory or Git root, including from a nested folder. |
+| `--skill` or `-s` | Select one or more names, such as `--skill plan build verify`. |
+| `--agent` or `-a` | Select provider targets from `codex`, `claude-code` and `antigravity-cli`. This flag selects installation paths, not a role. |
+| `--yes` or `-y` | Confirm installation without a prompt. Required for unattended project installs. |
+| `arnstack init [directory] --dry-run` | Preview the root and settings without creating files. |
+| `arnstack init [directory]` | Create the directory if needed and save private settings. Run again to change individual preferences. |
+
+Choose one scope per install. **Omitting scope defaults to global**, even inside an initialized project. Installing globally uses a shared copy in `~/.agents/skills/` and provider links where supported. A project install can create `.agents/skills/`, provider directories and `skills-lock.json`. Check the diff before committing because lock entries can reference local source paths.
+
+`init` sets preferences independently of skill installation. Without a directory it uses the nearest initialized ancestor or Git root, falling back to the current folder. Use an explicit path for a subproject. A nested Git repository has its own scope.
+
+```sh
+arnstack init --mode team-lead --effort balanced --learning private
+```
+
+| Preference | Default | Alternatives |
+|---|---|---|
+| `--mode` | `direct` | `team-lead`, `orchestrator` |
+| `--effort` | `balanced` (2 concurrent assignments) | `economy` (1), `thorough` (4) |
+| `--learning` | `private` | `review`, `off` |
+
+Effort sets the default concurrency for new managed runs. It does not select a model or change its reasoning settings. Older `conductor` mode values and skill install requests resolve to `orchestrator`. Use the new name in chat.
+
+### Resumable runs
+
+A run records requirements, dependencies, assignments and outcomes for a goal. The source can be a short task file. A formal BRD is unnecessary. Try the following in a disposable project:
+
+```sh
+arnstack init ./export-demo
+cd export-demo
+printf '%s\n' 'Export filtered orders to CSV. Quote commas. Keep headers when empty.' > task.md
+arnstack run task.md --goal export --parallel 2 --budget 40000
+arnstack status --goal export
+```
+
+The initial status looks like this:
+
+```text
+export · plan · 0/0 · $orchestrator resume --goal export
+```
+
+**Paste `$orchestrator resume --goal export` into your coding agent in the same folder.** The terminal command prepares the record. Without `--host`, the CLI never contacts a model. The agent reads the file, designs the solution and submits the plan. The initial `0/0` means the agent has yet to register any items.
+
+| Command or option | How it works |
+|---|---|
+| `arnstack run <file>` | Initialize private settings and start a goal from a nonempty file up to 4 MiB. Keep it in place. |
+| `--goal <name>` | Use a named goal instead of `main`. Start with a lowercase letter and use up to 48 lowercase letters, digits, underscores or hyphens. Repeat this flag on subsequent commands for that goal. |
+| `--parallel <N>` | Set 1–12 concurrent assignments when creating the run. |
+| `--budget <tokens>` | Pause new assignments when reported usage reaches this total. |
+| `arnstack status` | Show phase, accepted count, actionable IDs, active attempts and blockers in one line. |
+| `arnstack resume` | Inspect a saved run and recheck its source and final checks. The host reconnects to live sessions. |
+| `--json` | Return the full private record instead of the short summary. Use for diagnosis or session recovery. |
+| `--host /absolute/path/to/launcher` | With run or resume, send a short prompt to a trusted executable on standard input in the project root. |
+
+A launcher takes no arguments and returns after its turn. If your agent requires arguments, supply a wrapper you control. Never take a launcher command from the task file. In T3 Code, prefer the chat entry point and host-managed delegation.
+
+**What happens during a run**
+
+1. **Plan.** The parent maps each requirement to an observable condition and lists prerequisites first. A multi-item plan gets a separate plan review before implementation.
+2. **Work.** Independent items can run in parallel. A dependent item waits for its prerequisites. Each assignment has a session handle and an attempt number. A report waits for the parent's verification.
+3. **Review and test.** Both checks run against the integrated result, even for a one-item managed goal. The CLI requires separate handles from the authors and each other. The host and parent must confirm the sessions are actually independent.
+4. **Delivery.** Once every item is accepted, the parent hands back the local result or follows the authorized delivery workflow. It records the outcome with `flow finish`. In private mode this also refreshes project facts.
+
+If a check fails, the parent records evidence and can reassign the item. Three failed attempts reject it. A blocked item waits for its dependency or decision. Changes to the integrated checkout can invalidate final review and testing. If the source document changes, reconcile outstanding assignments before starting a new goal.
+
+### Context and token use
+
+For small changes, request the skill directly. A managed run always includes separate final checks. Use `arnstack status` for a summary and `arnstack flow brief <id>` for a single assignment. Reserve `--json` and full logs for recovery or investigation.
+
+The budget uses **reported usage**. Supply each incremental count once with `--tokens N` on a plan or result command. Include parent and sub-agent calls, retries and reviews. Unknown usage stays unmeasured. The CLI can pause new starts, but it cannot interrupt an in-flight provider request or enforce a provider billing limit.
+
+<details>
+<summary>Agent command reference — plan, assign, verify, retry and finish</summary>
+
+The parent normally runs these commands. Use them manually when inspecting or recovering a workflow. Examples assume the default goal. Add `--goal export` throughout for the example above.
+
+```sh
+arnstack flow plan <<'JSON'
+{
+  "design": "Share a CSV formatter with the filtered orders endpoint.",
+  "items": [
+    {"id":"format","mode":"build","requirement":"R1","condition":"Quote commas and keep headers for empty results"},
+    {"id":"download","mode":"design","requirement":"R2","condition":"Export only the filtered rows","after":["format"]}
+  ]
+}
+JSON
+```
+
+The initial plan accepts 1–100 implementation items. Each needs a unique ID, requirement and condition. Use `build` (default), `debug`, `design` or `team-lead`. The CLI reserves `plan-review`, `review` and `test`. In this example, the first actionable ID is `plan-review`.
+
+| Command after `arnstack flow` | Effect |
+|---|---|
+| `plan` | Read a design and ordered items as JSON from standard input. |
+| `revise` | Submit a corrected multi-item plan after a failed plan review and before implementation begins. |
+| `brief <id>` | Return the design, one assignment and its implementation dependencies. |
+| `start <id> <handle>` | Register the actual host session and increment the attempt. |
+| `report <id> <attempt> "<result>"` | Record a sub-agent's claim for verification. |
+| `accept <id> <attempt> "<evidence>"` | Accept a reported item after checking it. |
+| `reject <id> <attempt> "<reason>"` | Count a failed attempt and queue a retry until the limit is reached. |
+| `block <id> <attempt> "<reason>"` | Record why an active assignment cannot proceed. |
+| `reopen <id>` | Requeue blocked or accepted work and invalidate dependent results. Resolve active downstream work first. |
+| `budget <total>` | Set a new total after approval. This does not reset usage. |
+| `finish "<handoff or delivery evidence>"` | Record delivery after all items pass. This command does not publish or merge. |
+
+Use the current attempt number from status. A stale report cannot overwrite a newer assignment. See the [run procedure](skills/orchestrator/references/run.md) and [acceptance checks](skills/orchestrator/references/acceptance.md).
+
+</details>
+
+<details>
+<summary>Manual checkpoints for work outside a managed run</summary>
+
+A manual checkpoint is a separate snapshot. Use it for a host-managed task that did not start with `arnstack run`.
+
+```sh
+arnstack checkpoint save export-fix <<'JSON'
+{"version":0,"items":[
+  {"id":"format","mode":"build","condition":"CSV preserves commas","status":"queued"}
+]}
+JSON
+arnstack checkpoint show export-fix
+```
+
+Start at version 0. Each save replaces the complete item list. For the next save, provide the version returned by show. If another session saved first, read its changes and reconcile them before retrying. A running item needs a handle. An accepted item needs evidence and a revision. Recheck local edits even if the Git revision has not changed.
+
+[Full checkpoint format](skills/orchestrator/references/checkpoints.md)
+
+</details>
+
+## Privacy and storage
+
+Project settings, facts and task records live under `~/.arnstack/projects/<id>/`. Arnstack derives the ID from the canonical directory and filesystem identity. Another provider on the same machine can read that state in the same checkout. Separate clones, linked worktrees and moved folders have separate identities.
+
+| Command | Effect |
+|---|---|
+| `arnstack memory show` | Show settings, current facts and stale filenames. |
+| `arnstack memory scan` | Refresh private facts or preview them in review mode. |
+| `arnstack init --learning review` | Require review before new scan results are saved. |
+| `arnstack memory scan --approve <fingerprint>` | Save the reviewed scan using its exact fingerprint. Changed files require another preview. |
+| `arnstack memory forget` | Clear recorded facts. Settings, goals and checkpoints remain. A later scan can relearn facts. |
+| `arnstack init --learning off` | Suspend fact recall and scanning. Existing records remain on disk. |
+| `arnstack init --learning private` | Resume private scanning and refresh facts. |
+
+The scanner recognizes `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `AGENTS.md` and `t3.json` at the root. It records file hashes and the names of known npm scripts such as `test` and `build`. It skips symlinks and files over 1 MiB. A script name tells you the command exists. Run it separately to prove it passes.
+
+Private mode refreshes facts during initialization, explicit scans and managed delivery. There is no background watcher. Global preference promotion and team sharing are roadmap items.
+
+**Local JSON is protected by filesystem permissions and stored unencrypted.** A managed run keeps the source path and digest, design, requirements, handles, summaries and evidence. Keep secrets, sensitive logs and raw conversations out of these fields. Avoid pasting full `--json` output into public issues. Turning learning off does not disable explicitly requested run storage.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| The provider cannot find a skill | Check `arnstack --list`, the installation scope and provider selection. Restart the agent session. Listing the bundle alone does not install it. |
+| `arnstack` is missing in a new terminal | Repeat the shell setup from [Quick start](#quick-start) or invoke `node /absolute/path/to/arnstack/bin/arnstack.mjs`. |
+| Project installation cannot resolve a root | Open the intended checkout or run `arnstack init .` in the target folder. |
+| The goal already exists | Run `arnstack resume --goal name` or choose a different name. |
+| No items are ready | Inspect active handles, unresolved dependencies, rejected items and the budget with `arnstack status --json`. |
+| The checkout changed during a check | Reconcile the active host session, reject the stale attempt and repeat the check against the current change. |
+| The agent cannot delegate or use Gemini | Check the host's available providers and permissions. Keep required independent checks open until the correct reviewer can run. |
+| A lock remains after a crash | Confirm the previous writer stopped before removing the specific empty lock directory. See [storage limits](docs/project-commands.md#storage-and-limits). |
+
+The standalone PR watcher and bundled acceptance helpers require Python 3. GitHub checks outside hosts with native PR tools may also require an authenticated GitHub CLI. Kiro Crew is an upstream source and has no runtime role.
+
+## Development and releases
+
+From the Arnstack repository root:
+
+```sh
+npm ci
+npm test
+npm pack --dry-run
+```
+
+The tests use temporary homes and repositories. They exercise installation, private facts, checkpoints, dependency ordering, stale evidence, retry limits, usage thresholds and a simulated launcher. Live model behavior still needs to be checked in each target host.
+
+To update a checkout installation, pull the desired revision, run `npm ci` and repeat the install in the same scope. If you track Arnstack as a project dependency, commit the manifest and lockfile, configure Dependabot for that directory and rerun the installer after upgrades. A one-off `npx` command does not add a dependency.
+
+For an npm release, update the package version and lockfile, push the matching `v<version>` tag and manually dispatch the [publish workflow](.github/workflows/publish.yml) on that tag with npm publishing access configured. It tests the package and checks the version before publishing.
+
+[License](LICENSE) · [Credits and third-party notices](NOTICE.md) · [Pinned import sources](test/upstream.json)

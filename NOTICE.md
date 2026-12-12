@@ -8,3 +8,17 @@ ArnavBallinCode maintains arnstack. Skill metadata credits the arnstack edition.
 | [Lauren Tan's pstack](https://github.com/cursor/plugins/tree/b7b93c36be9bcc36a74db438e0fd385d660bc559/pstack/skills/in-your-own-words) | in-your-own-words | [MIT](licenses/pstack.txt) |
 | [Matt Pocock's skills](https://github.com/mattpocock/skills), copied from the Voxbento checkout | handoff | [MIT](licenses/handoff.txt) |
 | [shadcn/improve](https://github.com/shadcn/improve), copied from the Voxbento checkout | improve | [MIT](licenses/improve.txt) |
+
+## Kiro Crew
+
+The orchestrator skill adapts [goal-conductor](https://github.com/kirodotdev/KiroCrew/tree/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor) and [team-lead](https://github.com/kirodotdev/KiroCrew/tree/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/team-lead) from v0.15.0. Copyright Amazon.com, Inc. or its affiliates. See the [Apache 2.0 license](licenses/kirocrew.txt) and [original notice](licenses/kirocrew-NOTICE.txt). The original notice describes the full upstream distribution. Arnstack includes only selected instructions and Python helpers.
+
+Arnstack adapted the coordination procedure for host-managed tasks, extracted the team lead selection rules and removed edition checks and the platform integration from accept_eval.py. The ledger_entry.py helper is unchanged. The [assignment guide](skills/orchestrator/references/assignment.md) adapts Crew’s work-items, round-0 and verify-done guidance for host-managed sessions, including the issue triage example in the README.
+
+The learn skill includes a shortened correction checklist from [self-rca](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/skills/self-rca/SKILL.md) under the same Apache 2.0 license. Arnstack added private storage guidance.
+
+Arnstack adapted the [auto-improvement engineer](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/apps/builtins/auto_improvement/agents/engineer.json), frontend-design-workflow and rubber-duck at that Crew revision into build, design and review. The adaptations omit Crew runtime calls and add host-independent scope and evidence rules.
+
+## Superpowers
+
+Debug, test and verify use shortened procedures and checklists from [Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills) under the [MIT license](licenses/superpowers.txt). Copyright (c) 2025 Jesse Vincent. See the [source manifest](test/upstream.json) for each original path and digest. Per-file repository and revision fields override the defaults.

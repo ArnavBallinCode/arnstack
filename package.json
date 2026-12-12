@@ -1,7 +1,7 @@
 {
   "name": "arnstack",
   "version": "0.3.1",
-  "description": "ArnavBallinCode's agent skills for shipping changes and teaching.",
+  "description": "A harness-agnostic software engineering system that combines curated skills, adaptive multi-agent orchestration, private repository intelligence and continuous learning on top of existing coding agents.",
   "author": "ArnavBallinCode",
   "license": "MIT",
   "repository": {
@@ -18,13 +18,15 @@
     "bin/",
     "skills/",
     "licenses/",
-    "NOTICE.md"
+    "NOTICE.md",
+    "docs/",
+    "test/upstream.json"
   ],
   "engines": {
     "node": ">=22.20.0"
   },
   "scripts": {
-    "test": "node --check bin/arnstack.mjs && node bin/arnstack.mjs --list"
+    "test": "node --check bin/arnstack.mjs && node --test test/*.test.mjs"
   },
   "dependencies": {
     "skills": "^1.9.1"
