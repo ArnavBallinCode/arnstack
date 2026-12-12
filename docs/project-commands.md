@@ -2,6 +2,10 @@
 
 Use the development CLI from an installed checkout. In these examples `arnstack` means the absolute path to `bin/arnstack.mjs` invoked with Node.js, or the executable of an installed development package.
 
+## Set up a project in one command
+
+Run `arnstack setup` from the target project or `arnstack setup ./app` for a new directory. Use `--dry-run` to preview the target, skill scope and preferences. After confirmation, setup initializes the private record and installs the whole pack in that project. To install a subset or configure preferences separately, use the commands below.
+
 ## Initialize or reconfigure
 
 ```sh
@@ -71,6 +75,8 @@ The host interprets the document, selects tools, launches sessions and verifies 
 Use one agent for routine work outside BRD orchestration. For BRDs, Economy, Balanced and Thorough default to one, two and four concurrent assignments. The maximum is twelve. The agent can request a single item with `arnstack flow brief <id>`. The full record is opt-in. Report incremental token counts using `--tokens N` on plan or result commands. Count each parent and sub-agent call once, including retries. Unknown usage stays unmeasured. Reaching the configured threshold pauses new starts. In-flight work can still report. The CLI cannot stop a provider mid-request. With approval, set a new total using `arnstack flow budget N`.
 
 ### Acceptance and recovery
+
+Use `arnstack status --compact` for current attempts and pending decisions. Reserve a slot with `arnstack flow reserve ID --compact` before launch and attach the actual session handle with `arnstack flow attach ID ATTEMPT HANDLE`. Read `arnstack flow history ID` for a single item. Earlier saved runs remain usable. New history begins when an updated command writes a transition. See [recovery examples](../README.md#recover-an-interrupted-assignment) and [nested assignments](../README.md#decisions-and-nested-assignments).
 
 The [agent procedure](../skills/orchestrator/references/run.md) covers plan input, assignments, evidence, retries and delivery. The parent owns writes. Outputs are claims until the parent verifies them. Distinct session handles help enforce independence but the CLI cannot authenticate a model or determine whether a claim is true. It never pushes, merges or posts to GitHub.
 

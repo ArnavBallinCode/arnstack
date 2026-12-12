@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="545" viewBox="0 0 840 545" role="img" aria-labelledby="title desc">
+  <title id="title">Trace each issue to the default branch</title>
+  <desc id="desc">Separate delivered work from changes merged only to a feature branch and open PRs. Report blockers, then stop, hand off or continue when requested.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="545" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">EPIC #100   /   $reconcile-epic</text>
+  <text x="420" y="58" class="heading">Trace each issue to the default branch</text>
+  <rect x="143" y="80" width="554" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Follow linked issues, branches and PRs</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Which changes actually reached the default branch?</text>
+  <path class="wire" d="M420 158V181H154V201"/>
+  <path class="wire" d="M420 158V181H420V201"/>
+  <path class="wire" d="M420 158V181H686V201"/>
+  <rect x="30" y="204" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="154" y="237" class="heading">On main</text>
+  <text x="154" y="262" class="body">Save delivery evidence.</text>
+  <rect x="296" y="204" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="237" class="heading">Feature branch only</text>
+  <text x="420" y="262" class="body">Trace the remaining merge.</text>
+  <rect x="562" y="204" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="686" y="237" class="heading">Open PR</text>
+  <text x="686" y="262" class="body">Inspect CI and feedback.</text>
+  <path class="wire" d="M154 282V304H420V324"/>
+  <path class="wire" d="M420 282V304H420V324"/>
+  <path class="wire" d="M686 282V304H420V324"/>
+  <rect x="143" y="327" width="554" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="360" class="heading" style="fill:#fff">Report progress and the next blocker</text>
+  <text x="420" y="385" class="body" style="fill:#c1e5ff">Choose the next step from the user’s request.</text>
+  <path class="wire" d="M420 405V426H154V445"/>
+  <path class="wire" d="M420 405V426H420V445"/>
+  <path class="wire" d="M420 405V426H686V445"/>
+  <rect x="30" y="448" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="154" y="481" class="heading" style="fill:#105646">Report only</text>
+  <text x="154" y="506" class="body" style="fill:#205b51">Stop without posting.</text>
+  <rect x="296" y="448" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="420" y="481" class="heading" style="fill:#105646">$handoff</text>
+  <text x="420" y="506" class="body" style="fill:#205b51">Transfer the context.</text>
+  <rect x="562" y="448" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="686" y="481" class="heading" style="fill:#105646">$takeover</text>
+  <text x="686" y="506" class="body" style="fill:#205b51">Resume a chosen PR.</text>
+</svg>

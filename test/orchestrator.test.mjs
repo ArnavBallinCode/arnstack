@@ -27,6 +27,13 @@ function fixture(t) {
 test('packed archive contains original commands, orchestrator, references and upstream notices', () => {
   const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts']))
   const files = new Set(pack.files.map(f => f.path))
+  const readme = read('README.md')
+  const diagrams = [...readme.matchAll(/!\[([^\]]+)\]\((docs\/[^)]+\.svg)\)/g)]
+  assert.ok(diagrams.length >= 10)
+  for (const [, alt, path] of diagrams) {
+    assert.ok(files.has(path), path)
+    assert.ok(alt.trim() && read(path).includes('<desc id="desc">'), path)
+  }
   for (const name of catalog) {
     assert.ok(files.has(`skills/${name}/SKILL.md`), name)
   }
@@ -103,4 +110,25 @@ test('a running ledger entry survives a round trip and rejects corrupt data', ()
   const { value } = helper('ledger_entry', entry, 'encode')
   assert.deepEqual(helper('ledger_entry', { value }, 'decode').entry, entry)
   assert.equal(helper('ledger_entry', { value: '{' }, 'decode').ok, false)
+})
+
+test('setup previews, confirms and installs into a new project without touching global skills', t => {
+  const { root, home, run } = fixture(t)
+  const target = join(root, 'new app')
+  const args = ['setup', target, '--agent', 'codex', '--effort', 'economy']
+  const preview = run(root, ...args, '--dry-run')
+  assert.equal(preview.status, 0, preview.stderr)
+  assert.deepEqual(JSON.parse(preview.stdout).agents, ['codex'])
+  assert.equal(run(root, ...args).status, 1)
+  assert.equal(run(root, ...args, '--global', '--yes').status, 1)
+  assert.ok(!existsSync(target))
+  assert.ok(!existsSync(join(home, '.arnstack')))
+  const setup = run(root, ...args, '--yes')
+  assert.equal(setup.status, 0, setup.stderr + setup.stdout)
+  assert.match(setup.stdout, /Restart your agent session/)
+  assert.equal(JSON.parse(run(target, 'memory', 'show').stdout).effort, 'economy')
+  for (const name of catalog) assert.ok(existsSync(join(target, '.agents/skills', name, 'SKILL.md')), name)
+  assert.ok(!existsSync(join(home, '.agents/skills')))
+  assert.ok(!existsSync(join(target, '.claude')))
+  assert.ok(!existsSync(join(root, '.agents')))
 })

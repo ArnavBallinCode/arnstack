@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="546" viewBox="0 0 840 546" role="img" aria-labelledby="title desc">
+  <title id="title">How much coordination does this need?</title>
+  <desc id="desc">Use one session for a scoped fix. A lead handles small items and delegates larger ones. Managed plans add independent review and testing, with extra plan review for multiple items.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="546" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">TASK SIZE   /   AGENT JUDGMENT</text>
+  <text x="420" y="58" class="heading">How much coordination does this need?</text>
+  <rect x="140" y="80" width="560" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Group changes that share files or a root cause</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Give each independent outcome a concrete acceptance check.</text>
+  <path class="wire" d="M420 158V180H154V199"/>
+  <path class="wire" d="M420 158V180H420V199"/>
+  <path class="wire" d="M420 158V180H686V199"/>
+  <rect x="30" y="202" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="154" y="235" class="heading">One scoped fix</text>
+  <text x="154" y="260" class="body">Direct session</text>
+  <rect x="296" y="202" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="235" class="heading">Mixed-size work</text>
+  <text x="420" y="260" class="body">Team lead</text>
+  <rect x="562" y="202" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="686" y="235" class="heading">Dependent outcomes</text>
+  <text x="686" y="260" class="body">Orchestrator</text>
+  <path class="wire" d="M154 280V319"/>
+  <path class="wire" d="M420 280V319"/>
+  <path class="wire" d="M686 280V319"/>
+  <rect x="30" y="322" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="154" y="355" class="heading" style="fill:#105646">Zero sub-agents</text>
+  <text x="154" y="380" class="body" style="fill:#205b51">Use skills in one session.</text>
+  <rect x="296" y="322" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="355" class="heading">Keep small tasks</text>
+  <text x="420" y="380" class="body">Delegate independent work.</text>
+  <rect x="562" y="322" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="686" y="355" class="heading">Plan assignments</text>
+  <text x="686" y="380" class="body">Review multi-item plans.</text>
+  <path class="wire" d="M420 400V418H553V445"/>
+  <path class="wire" d="M686 400V418H553V445"/>
+  <rect x="296" y="448" width="514" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="553" y="481" class="heading" style="fill:#105646">Dispatch only ready work within the cap</text>
+  <text x="553" y="506" class="body" style="fill:#205b51">Managed runs end with independent review and test.</text>
+</svg>

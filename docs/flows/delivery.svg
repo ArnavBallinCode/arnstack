@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="674" viewBox="0 0 840 674" role="img" aria-labelledby="title desc">
+  <title id="title">Where should the agent stop?</title>
+  <desc id="desc">Local work and opening a PR stop where requested. Full workflows require Gemini review, fixes and fresh checks. Full-stop leaves the PR open and full-send merges only when authorized and ready.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="674" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">DELIVERY   /   AUTHORIZATION</text>
+  <text x="420" y="58" class="heading">Where should the agent stop?</text>
+  <rect x="158" y="80" width="524" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Start with the verified change</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Follow the delivery scope in the request.</text>
+  <path class="wire" d="M420 158V179H154V197"/>
+  <path class="wire" d="M420 158V179H420V197"/>
+  <path class="wire" d="M420 158V179H686V197"/>
+  <rect x="30" y="200" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="154" y="233" class="heading" style="fill:#105646">Local only</text>
+  <text x="154" y="258" class="body" style="fill:#205b51">Return the patch.</text>
+  <rect x="296" y="200" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="420" y="233" class="heading" style="fill:#105646">$file-pr</text>
+  <text x="420" y="258" class="body" style="fill:#205b51">Open the PR and stop.</text>
+  <rect x="562" y="200" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="686" y="233" class="heading">Full workflow</text>
+  <text x="686" y="258" class="body">Prepare for delivery.</text>
+  <path class="wire" d="M686 278V300H420V319"/>
+  <rect x="209" y="322" width="422" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="355" class="heading" style="fill:#fff">$agy-loop · Gemini review</text>
+  <text x="420" y="380" class="body" style="fill:#c1e5ff">Check the current diff. Up to three rounds.</text>
+  <rect x="20" y="322" width="164" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="102" y="355" class="heading" style="fill:#884311">Fix findings</text>
+  <text x="102" y="380" class="body" style="fill:#884311">Rerun tests.</text>
+  <path class="loop" d="M209 361H187"/>
+  <path class="loop" d="M102 400V423H293V403"/>
+  <path class="wire" d="M420 400V448"/>
+  <rect x="209" y="451" width="422" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="484" class="heading">Publish and check the PR</text>
+  <text x="420" y="509" class="body">Wait for CI and required approvals.</text>
+  <path class="loop" d="M631 490H726V361H634"/>
+  <rect x="659" y="412" width="134" height="25" rx="8" fill="#fff0da"/>
+  <text x="726" y="430" class="tag">Diff changed</text>
+  <path class="wire" d="M420 529V551H240V570"/>
+  <path class="wire" d="M420 529V551H600V570"/>
+  <rect x="68" y="573" width="344" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="240" y="606" class="heading" style="fill:#105646">$full-stop</text>
+  <text x="240" y="631" class="body" style="fill:#205b51">Leave the PR open for the user.</text>
+  <rect x="428" y="573" width="344" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="600" y="606" class="heading" style="fill:#105646">$full-send</text>
+  <text x="600" y="631" class="body" style="fill:#205b51">Merge only when authorized and ready.</text>
+</svg>

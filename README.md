@@ -1,8 +1,6 @@
 # Arnstack v1.0: Portable Software Engineering System
 
-A harness-agnostic software engineering system that combines curated skills, adaptive multi-agent orchestration, private repository intelligence and continuous learning on top of existing coding agents.
-
-Use Arnstack to investigate a failing test, understand a new codebase, ship a feature, or pick up a pull request (PR) after a break. **Start with a question or a task.** A requirements document is optional.
+Use Arnstack with your coding agent to fix an issue, review a pull request or deliver a feature with several sub-agents. Start with a task in chat. The agent can track longer jobs privately and resume after a break.
 
 **Version note.** This README describes the development checkout targeting v1.0. The [v0.3.1 release](https://github.com/ArnavBallinCode/arnstack/releases/tag/v0.3.1) contains the original 16 skills. The checkout adds eight skills, project setup, private project facts and resumable runs.
 
@@ -10,67 +8,52 @@ Use Arnstack to investigate a failing test, understand a new codebase, ship a fe
 
 ## Quick start
 
-Arnstack has two interfaces. In **agent chat**, a skill gives your coding agent a procedure to follow. In a **terminal**, the command-line interface (CLI) installs skills and manages project settings, facts and work in progress.
+### 1. Make the CLI available once
 
-### 1. Make the CLI available
-
-You need Node.js 22.20 or newer, npm and Git. From the root of this Arnstack checkout, run the following in Bash or Zsh. The function below is available for this terminal session.
+From this Arnstack checkout, run the following with Node.js 22.20+, npm and Git. `npm link` puts the `arnstack` command on your PATH through npm’s global bin directory. Keep the checkout in place while using the link.
 
 ```sh
 npm ci
-export ARNSTACK_CLI="$PWD/bin/arnstack.mjs"
-function arnstack() {
-  node "$ARNSTACK_CLI" "$@"
-}
+npm link
 ```
 
-### 2. Choose where to install skills
+### 2. Set up your project
 
-**For one repository**, change to that repository and run:
+In the repository where you want to work, run one command.
 
 ```sh
-arnstack init --dry-run
-arnstack init
-arnstack install --project
+arnstack setup
 ```
 
-**For all your projects**, run the following once instead:
+Confirm the project location when prompted. This initializes private settings and installs all 24 skills for Codex, Claude Code and Antigravity in that project. Matching skills may be replaced. Preview the target and settings without writing files with `arnstack setup --dry-run`.
 
-```sh
-arnstack install --global
-```
+### 3. Ask your agent
 
-You can also install only the skills you use. For example, try debugging and verification in one project with Codex.
+Restart the agent session. In T3 Code, select **Restart agent session** and type `$` to pick a skill. Try any of these prompts in chat.
 
-```sh
-arnstack install --project --agent codex --skill debug test verify
-```
+| Goal | Prompt |
+|---|---|
+| Fix an issue | `$debug Fix #42, add a regression test and keep it local.` |
+| Review a PR | `$review Check PR #88 against #42. Report findings here.` |
+| Build a feature | `$orchestrator Implement BRD.md with up to two sub-agents at once. Keep it local.` |
+| Resume | `$orchestrator Resume the current goal and check existing sessions first.` |
 
-The installer targets Codex, Claude Code and Antigravity by default. Review same-name conflicts before confirming. An install can replace matching skills. For workflows that call other skills, install the whole pack.
-
-### 3. Try a task in chat
-
-Restart the agent session after installation. In T3 Code, select **Restart agent session** and type `$` to find skills. Other hosts may expose a different picker or command syntax. The examples below use T3 chat syntax.
-
-```text
-$debug The checkout test fails only when the whole suite runs.
-Reproduce it, explain the cause and add a regression test. Keep the changes local.
-```
-
-The agent should reproduce the failure, compare the isolated and full-suite runs, and check the fix against both. You can do this in one session without creating a plan, launching sub-agents or opening a PR.
+**The agent manages the workflow commands.** You can check progress in a terminal with `arnstack status`. Running `arnstack run` by itself registers the current folder’s `BRD.md` for a managed run. Use chat to ask the agent to perform the work.
 
 <details>
-<summary>Starting a new project or using the earlier release</summary>
+<summary>New folder, global install, selected skills or an unlinked CLI</summary>
 
-To create an empty project directory and save private preferences before Git exists, choose a new path and run:
+Choose the command that matches your goal.
 
-```sh
-arnstack init ./my-app --mode team-lead
-cd my-app
-arnstack install --project
-```
+| Goal | Command |
+|---|---|
+| Create and set up a folder before Git exists | `arnstack setup ./my-app --mode team-lead` |
+| Set up just Codex | `arnstack setup --agent codex` |
+| Install only selected skills in a Git project | `arnstack install --project --agent codex --skill debug test verify` |
+| Make skills available across projects | `arnstack install --global` |
+| Use the checkout without linking after npm ci | `node /absolute/path/to/arnstack/bin/arnstack.mjs setup` |
 
-Initialization leaves application scaffolding, Git initialization and remote creation to you or your chosen tools. If a framework generator needs an empty directory, run it before installing project skills.
+Setup leaves application scaffolding, Git initialization and remote creation to you or your chosen tools. If a generator needs an empty directory, run it before installing skills.
 
 For the original global skill pack only, use the older tag:
 
@@ -98,11 +81,13 @@ The **host** is the coding environment running your agent. It supplies models, p
 
 The **CLI** stores project preferences, tracks assignments and checks transitions. Your host decides what an agent can actually do. Choosing a mode does not grant permissions. You can use individual skills without the CLI running in the background.
 
-[Agent and skill mapping](docs/agents-and-skills.md) · [T3 integration](skills/orchestrator/references/t3.md) · [Implementation roadmap](docs/implementation-plan.md)
+[Agent and skill mapping](docs/agents-and-skills.md) · [T3 integration](skills/orchestrator/references/t3.md) · [Orca integration](skills/orchestrator/references/orca.md) · [Implementation roadmap](docs/implementation-plan.md)
 
 ## Everyday workflows
 
 Pick the outcome you want. The examples use a fictional orders project. Replace issue and PR numbers with ones from your repository. Skill names describe the procedure a session follows. **Using four skills can still mean one agent.**
+
+In the diagrams, follow the arrows from the top. **Navy** marks coordination and key checks. **Amber** shows a wait, correction or retry. **Green** shows a completed outcome.
 
 - [Fix an issue and open a PR](#fix-an-issue-and-open-a-pr)
 - [Triage several issues with a team lead](#triage-several-issues-with-a-team-lead)
@@ -110,6 +95,7 @@ Pick the outcome you want. The examples use a fictional orders project. Replace 
 - [Review a PR and handle a failed check](#review-a-pr-and-handle-a-failed-check)
 - [Resume a half-finished epic](#resume-a-half-finished-epic)
 - [How many sub-agents run?](#how-many-sub-agents-run) · [How review works](#how-review-works)
+- [Recover an interrupted assignment](#recover-an-interrupted-assignment) · [Decisions and nested assignments](#decisions-and-nested-assignments)
 - [Token budget and dispatch](#context-and-token-use) · [Delivery and merge decisions](#choose-how-far-to-take-a-change)
 
 ### Fix an issue and open a PR
@@ -122,21 +108,7 @@ $file-pr to open a PR linked to #42. Leave it open for me.
 
 **Expected shape: one session, zero sub-agents.** The bug, test and fix share one code path. The same session can follow each procedure below. This is an example sequence you can request, rather than an automatic chain triggered by `$debug`.
 
-```mermaid
-flowchart TD
-    request(["Fix issue #42 and open a PR"]) --> scope["Read the issue, existing PRs and repo rules"]
-    scope --> debug["$debug · Trace the page 2 export request"]
-    debug --> reproduce{"Filter loss reproduced?"}
-    reproduce -->|No| missing["Report what was tried and the missing input"]
-    reproduce -->|Yes| regression["$test · Prove that an unpaid row leaks into the CSV"]
-    regression --> fix["$build · Reuse the list filters for export"]
-    fix --> verify{"$verify · Both cases pass?"}
-    verify -->|No| debug
-    verify -->|Yes| delivery{"Delivery scope?"}
-    delivery -->|Local only| patch(["Return the patch and test results"])
-    delivery -->|Open a PR| pr["$file-pr · Check the diff and link issue #42"]
-    pr --> url(["Return the PR URL and leave it open"])
-```
+![Debug the issue, add a failing test, fix it and verify. A failed check returns to diagnosis. Stop locally or open the requested PR.](docs/flows/issue.svg)
 
 <details>
 <summary>What to check at each step</summary>
@@ -163,19 +135,7 @@ Group related fixes, use at most two sub-agents at once and keep changes local.
 
 The lead reads the issues and linked PRs. It finds that #42 and #43 both lose the same filter, while #57 concerns duplicate receipt emails. The lead can handle the classification immediately. The two fixes require separate investigations.
 
-```mermaid
-flowchart TD
-    lead["$orchestrator · Team lead reads #42, #43 and #57"] --> group["Group #42 and #43 by root cause"]
-    group --> plan["Fresh $review · Check scope and file ownership"]
-    plan --> split{"Can both fixes proceed independently?"}
-    split -->|No| serial["Lead combines or sequences the changes"]
-    split -->|Yes| a["A · Export filters · #42 and #43<br/>$debug → $test → $build"]
-    split -->|Yes| b["B · Duplicate receipts · #57<br/>$debug → $test → $build"]
-    a --> proof["Lead · $verify each result against its issue"]
-    b --> proof
-    serial --> proof
-    proof --> report(["Return local changes and evidence per issue"])
-```
+![The lead groups issues 42 and 43 together. A plan reviewer checks ownership and can request regrouping. Independent fixes run together before verification.](docs/flows/triage.svg)
 
 | Owner | Skills | Assignment and evidence |
 |---|---|---|
@@ -199,26 +159,7 @@ The parent reads the business requirements document (BRD) and the current export
 
 **One possible schedule with two slots** is shown below. The labels A–F identify example sessions. They are not additional agent types or model names.
 
-```mermaid
-flowchart TD
-    brd(["BRD.md · CSV and retry"]) --> parent["$orchestrator · Set two slots<br/>Map requirements to tests<br/>Agree on the API"]
-    parent --> a["1 · A · $review<br/>Check scope and dependencies"]
-    a --> accept{"Parent accepts plan?"}
-    accept -->|No| revise["Revise plan"]
-    revise --> a
-    accept -->|Yes| api["2 · B · API<br/>$build + $test<br/>Filter and export orders"]
-    accept -->|Yes| ui["2 · C · UI<br/>$design + $build<br/>Add retry with a fixture"]
-    api --> join["Parent · $verify results"]
-    ui --> join
-    join --> integrate["3 · D · Integration<br/>$build + $verify<br/>Connect UI to real API"]
-    integrate --> check["Parent accepts integration<br/>Check the same revision"]
-    check --> review["4 · E · $review<br/>Inspect the integrated diff"]
-    check --> test["4 · F · $test<br/>Try failure, retry and empty results"]
-    review --> verdict{"Parent · $verify<br/>R1–R3 proven?"}
-    test --> verdict
-    verdict -->|No| retry["Reopen affected work<br/>Rerun dependent checks"]
-    verdict -->|Yes| done(["Local handoff with proof"])
-```
+![The parent revises a rejected plan. API and UI work run together, then integration, independent review and testing. A defect reopens affected work before handoff.](docs/flows/brd.svg)
 
 <details>
 <summary>Acceptance criteria for sessions A–F</summary>
@@ -278,24 +219,7 @@ Check pagination, permissions and retry behavior. Do not edit or post.
 
 The reviewer compares the current head with the actual base and follows filters through the request and export handler. A useful finding identifies the trigger, location and consequence. For example, “The retry handler rebuilds the URL without the paid filter. After one failed request, retry exports unpaid orders too.” The reviewer should include the actual file and line and distinguish a reproduced failure from a suspected one.
 
-```mermaid
-flowchart TD
-    start{"What was requested?"}
-    start -->|Review PR #88 only| read["$review · Compare base and head against #42"]
-    read --> findings(["Report findings in chat and stop"])
-    start -->|Managed acceptance| checkout["Parent selects the integrated checkout"]
-    checkout --> r["Fresh $review · Trace the diff"]
-    checkout --> t["Fresh $test · Retry a failed export"]
-    r --> evidence{"Parent · $verify results<br/>Does retry preserve filters?"}
-    t --> evidence
-    evidence -->|Yes| accept(["Accept both checks and proceed to delivery"])
-    evidence -->|No| reject["Reject the failed attempt and settle active work"]
-    reject --> limit{"Retry limit reached?"}
-    limit -->|Yes| stop(["Stop and report unresolved evidence"])
-    limit -->|No| reopen["Reopen UI work and keep the accepted API"]
-    reopen --> fix["$build · Fix retry, then repeat integration"]
-    fix --> checkout
-```
+![A direct review stops after reporting. In a managed run the parent checks two independent reports, reopens faulty work, integrates the fix and repeats both checks.](docs/flows/review.svg)
 
 For a managed run, suppose F reproduces this defect after E finished reviewing. The parent rejects the failed test attempt with the reproduction, lets any active dependent work settle and reopens `ui`. That requeues integration and downstream checks. The API result can stand if its contract still holds. After the fix, the parent requests fresh review and test sessions on the integrated change. A passing result on the previous checkout cannot close the new attempt.
 
@@ -308,20 +232,7 @@ $reconcile-epic Review epic #100 and its child issues. Report only.
 Show which PRs reached main, which need changes and what to do next.
 ```
 
-```mermaid
-flowchart TD
-    epic["$reconcile-epic · Read epic #100 and its children"] --> branch{"On the default branch?"}
-    branch -->|Yes| shipped["Record delivery evidence"]
-    branch -->|Feature branch only| pending["Trace the remaining merge dependency"]
-    branch -->|Open PR| open["Check the diff, CI and review feedback"]
-    shipped --> summary["Report progress and the next blocker"]
-    pending --> summary
-    open --> summary
-    summary --> choice{"What should happen next?"}
-    choice -->|Report only| stop(["Stop without posting"])
-    choice -->|Transfer context| handoff["$handoff · Prepare a session summary"]
-    choice -->|Continue a PR| resume["$takeover · Verify the branch and resume"]
-```
+![Separate delivered work from changes merged only to a feature branch and open PRs. Report blockers, then stop, hand off or continue when requested.](docs/flows/epic.svg)
 
 1. `reconcile-epic` follows the linked issues and PRs. A PR merged into a feature branch can still be waiting for delivery to the default branch.
 2. The session checks the current diff, CI and unresolved feedback for each open PR. It separates verified defects from missing checks or pending review.
@@ -332,38 +243,23 @@ flowchart TD
 
 **The agent judges complexity. The CLI enforces limits on registered assignments.** There is no numeric complexity score, automatic model picker or fixed number of agents per issue.
 
-```mermaid
-flowchart TD
-    task["Read the request and identify observable outcomes"] --> mode{"Requested mode?"}
-    mode -->|One scoped change| direct(["Direct · One session, zero sub-agents"])
-    mode -->|Team lead| small{"One check this turn<br/>and no waiting?"}
-    small -->|Yes| own(["Lead completes that item directly"])
-    small -->|No| split["Group related edits and separate independent outcomes"]
-    mode -->|Managed run| split
-    split --> deps["Give each item an owner, a check and prerequisites"]
-    deps --> managed{"File-backed run?"}
-    managed -->|No| host["Lead schedules authorized work within host limits"]
-    managed -->|Yes| count{"Implementation items?"}
-    count -->|One| single["Queue the implementation item"]
-    count -->|Two or more| plan["Require plan review before implementation"]
-    single --> final["Add independent review and test after implementation"]
-    plan --> final
-    final --> queue(["Dispatch ready items within the goal limits"])
-```
+![Use one session for a scoped fix. A lead handles small items and delegates larger ones. Managed plans add independent review and testing, with extra plan review for multiple items.](docs/flows/scope.svg)
 
 | Decision | Current rule |
 |---|---|
 | Keep work in one session? | Prefer direct mode for a scoped task. A team lead keeps a small item when it has one acceptance condition, fits in the current turn and requires no outside wait. |
 | Split it? | Give each substantial outcome a clear owner and a check. Group steps of the same change. Separate work that can proceed independently. A subsystem lead is useful only when it owns several related tasks. |
-| What can start now? | An item is ready when all IDs in `after` are accepted. The CLI counts both running items and reports awaiting a decision against the limit. |
+| What can start now? | All prerequisites must pass, decisions must be resolved and any lead must release the assignment. Reserved, uncertain, running and reported attempts occupy slots. |
 | How many slots? | Economy allows 1, Balanced 2 and Thorough 4. Override with `--parallel 1` through `--parallel 12` when starting a run. These are ceilings per goal. |
 | What can reduce that number? | Available host sessions, permissions, overlapping edits and reported token usage. Once the configured budget is reached, the CLI pauses new starts. |
 
-For example, with a cap of four, two running assignments and one report awaiting acceptance, only **one** slot is free. Even that slot stays idle when no dependency is satisfied. The CLI lists ready IDs. The host launches sessions and the parent registers their handles. For a managed run with one implementation item, expect three assignments including final review and test. With two or more implementation items, add plan review as well. Retries can require more sessions.
+For example, with a cap of four, two running assignments and one report awaiting acceptance, only **one** slot is free. Even that slot stays idle when no dependency is satisfied. The CLI lists ready IDs. The parent reserves slots before launch and registers host handles afterward. For a managed run with one implementation item, expect three assignments including final review and test. With two or more implementation items, add plan review as well. Retries can require more sessions.
 
 The [assignment guide](skills/orchestrator/references/assignment.md) adapts Kiro Crew's [issue triage](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor/references/work-items.md) and [capacity guidance](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor/references/round-0.md). Crew can query its own runtime for capacity. Arnstack relies on the host for availability and the CLI for the configured cap.
 
 ### How review works
+
+The [two-pass checklist](skills/review/references/checklist.md) adapts gstack for read-only review. First trace permissions, data changes, races, retries and approval checks. Then examine regressions, performance, UI behavior, test quality and packaging where relevant. Check sibling paths for the same defect. Report concrete impact and evidence to the parent.
 
 | Request or stage | Who checks it | What the result means |
 |---|---|---|
@@ -379,25 +275,7 @@ Arnstack keeps both final checks in managed runs. [Crew's original review proced
 
 ### Choose how far to take a change
 
-```mermaid
-flowchart TD
-    verified["Verified change"] --> scope{"Requested delivery?"}
-    scope -->|Local| local(["Return changes without pushing"])
-    scope -->|Open only| pr["$file-pr · Open the PR and return its URL"]
-    scope -->|Full stop or full send| gemini["$agy-loop · Fresh Gemini review via Antigravity"]
-    gemini --> result{"Current diff approved?"}
-    result -->|Confirmed issue and rounds left| fix["Parent fixes the issue and reruns checks"]
-    fix --> gemini
-    result -->|Unavailable or unresolved| blocked(["Report the blocker and stop"])
-    result -->|Yes| publish["Publish or update the PR and monitor checks"]
-    publish --> ready{"PR ready?"}
-    ready -->|No| wait["Resolve feedback or wait for CI"]
-    wait -->|Behavior changed| gemini
-    wait -->|CI updated| ready
-    ready -->|Yes| auth{"Merge authorized?"}
-    auth -->|$full-stop| leave(["Leave the PR open for the user"])
-    auth -->|$full-send| merge(["Merge and verify delivery"])
-```
+![Local work and opening a PR stop where requested. Full workflows require Gemini review, fixes and fresh checks. Full-stop leaves the PR open and full-send merges only when authorized and ready.](docs/flows/delivery.svg)
 
 | Chat request | Expected stopping point |
 |---|---|
@@ -463,6 +341,8 @@ Each name links to the instructions the agent reads. These are **chat skills**. 
 
 | Command | Effect |
 |---|---|
+| `arnstack setup [directory]` | Initialize private settings and install all project skills. Defaults to the nearest initialized project or Git root, then the current folder. |
+| `arnstack setup --dry-run` | Preview the root, settings and agents. Add `--agent` once per target, or set `--mode`, `--effort` and `--learning` as with init. |
 | `arnstack --help` or `-h` | Print command syntax. |
 | `arnstack --list` or `-l` | List the bundled skills without installing them. |
 | `arnstack install --global` or `-g` | Install for the current user. Running `arnstack` alone also starts a global install. |
@@ -473,7 +353,7 @@ Each name links to the instructions the agent reads. These are **chat skills**. 
 | `arnstack init [directory] --dry-run` | Preview the root and settings without creating files. |
 | `arnstack init [directory]` | Create the directory if needed and save private settings. Run again to change individual preferences. |
 
-Choose one scope per install. **Omitting scope defaults to global**, even inside an initialized project. Installing globally uses a shared copy in `~/.agents/skills/` and provider links where supported. A project install can create `.agents/skills/`, provider directories and `skills-lock.json`. Check the diff before committing because lock entries can reference local source paths.
+Choose one scope per install. **Omitting scope on `install` defaults to global**, even inside an initialized project. Installing globally uses a shared copy in `~/.agents/skills/` and provider links where supported. A project install can create `.agents/skills/`, provider directories and `skills-lock.json`. Check the diff before committing because lock entries can reference local source paths.
 
 `init` sets preferences independently of skill installation. Without a directory it uses the nearest initialized ancestor or Git root, falling back to the current folder. Use an explicit path for a subproject. A nested Git repository has its own scope.
 
@@ -511,12 +391,13 @@ export · plan · 0/0 · $orchestrator resume --goal export
 
 | Command or option | How it works |
 |---|---|
-| `arnstack run <file>` | Initialize private settings and start a goal from a nonempty file up to 4 MiB. Keep it in place. |
+| `arnstack run [file]` | Register a goal using a nonempty file up to 4 MiB. Defaults to `BRD.md` in this folder. Keep it in place. |
 | `--goal <name>` | Use a named goal instead of `main`. Start with a lowercase letter and use up to 48 lowercase letters, digits, underscores or hyphens. Repeat this flag on subsequent commands for that goal. |
 | `--parallel <N>` | Set 1–12 concurrent assignments when creating the run. |
 | `--budget <tokens>` | Pause new assignments when reported usage reaches this total. |
 | `arnstack status` | Show phase, accepted count, actionable IDs, active attempts and blockers in one line. |
 | `arnstack resume` | Inspect a saved run and recheck its source and final checks. The host reconnects to live sessions. |
+| `--compact` | Return a small JSON summary with ready IDs, active attempts, unresolved launches, questions and blockers. |
 | `--json` | Return the full private record instead of the short summary. Use for diagnosis or session recovery. |
 | `--host /absolute/path/to/launcher` | With run or resume, send a short prompt to a trusted executable on standard input in the project root. |
 
@@ -531,29 +412,63 @@ A launcher takes no arguments and returns after its turn. If your agent requires
 
 If a check fails, the parent records evidence and can reassign the item. Three failed attempts reject it. A blocked item waits for its dependency or decision. Changes to the integrated checkout can invalidate final review and testing. If the source document changes, reconcile outstanding assignments before starting a new goal.
 
+### Recover an interrupted assignment
+
+The parent reserves an assignment **before** asking the host to launch it. A reservation counts against the goal's parallel limit immediately. This closes the gap where a host could start a session and lose the reply. The CLI records what happened. The host actually launches, reconnects and stops sessions.
+
+![Reserve a slot before launching. If the reply is lost, keep the slot and find the original session. Retry a confirmed failure only after the cause changes. Three failed starts halt dispatch.](docs/flows/recovery.svg)
+
+For example, suppose `api` is ready in the default goal and the first launch times out.
+
+```sh
+arnstack flow reserve api --provider codex --workspace isolated --compact
+# Use the returned request ID with the host. If the reply is lost:
+arnstack flow lost api 1 "Launch timed out"
+arnstack flow history api
+# Only after the host identifies the original session:
+arnstack flow attach api 1 actual-session-id
+```
+
+The parent uses the [T3 guide](skills/orchestrator/references/t3.md) or [Orca guide](skills/orchestrator/references/orca.md) for host operations. Placement flags record labels. They do not select providers, create worktrees or start processes. With T3 the parent can use the reservation ID as `clientRequestId` and attach the returned task ID. With Orca it records a dispatch ID. On other hosts use their returned handles. If the host cannot confirm what happened, keep the item unresolved.
+
+A confirmed failed launch or exit without a result goes through `failed` and `retry`. The same assignment gets a higher attempt number, a fresh request ID and a new placement record. Three consecutive failed launches require an authorized reset. A bound session resets this counter. Rejected implementation and verification reports use a separate three-rejection limit per item.
+
+### Decisions and nested assignments
+
+A decision can hold one item while unrelated work proceeds. For example, these commands hold the dashboard until both its format and retry policy are known.
+
+```sh
+arnstack flow ask ui format "Which export format?"
+arnstack flow ask ui retry "How should retry behave?"
+arnstack flow answer ui format CSV
+arnstack status --compact
+arnstack flow answer ui retry "Keep the active filters"
+```
+
+Use answers already supplied by the user or confirmed by the project. The CLI accepts a replay of the same answer and refuses conflicting answers. Answering the last question still leaves prerequisites in force. An active sub-agent retains its slot until it reports or settles. The parent relays answers through the host.
+
+For a larger goal the parent can plan **one level of subsystem leads**. The following is the `items` array of a plan.
+
+```json
+[
+  {"id":"orders","mode":"team-lead","requirement":"R1","condition":"Agree on the CSV contract"},
+  {"id":"api","lead":"orders","requirement":"R1","condition":"Serve filtered CSV"},
+  {"id":"ui","lead":"orders","requirement":"R2","condition":"Keep filters after retry"},
+  {"id":"integrate","after":["orders","api","ui"],"requirement":"R3","condition":"Compare dashboard and API rows"}
+]
+```
+
+After plan review, start the lead. With three slots and a verified contract the parent can run `arnstack flow delegate orders 1 "CSV v1, UTF-8 with headers"`. The lead occupies one slot and the two children can use the others. With one slot, accept the lead's contract before starting either child. An explicit `after` dependency always waits for acceptance. See the [dispatch procedure](skills/orchestrator/references/dispatch.md) for nested host support and how to coordinate from the parent when needed.
+
+All registered assignments share the goal's slot and reported token limits. Only the parent writes state. The CLI cannot count unregistered sessions or meter unreported usage. Do not start a separate child goal to bypass a limit.
+
 ### Context and token use
 
 For small changes, request the skill directly. A managed run always includes separate final checks. Use `arnstack status` for a summary and `arnstack flow brief <id>` for a single assignment. Reserve `--json` and full logs for recovery or investigation.
 
-The budget uses **reported usage**. Supply each incremental count once with `--tokens N` on a plan or result command. Include parent and sub-agent calls, retries and reviews. Unknown usage stays unmeasured. The CLI can pause new starts, but it cannot interrupt an in-flight provider request or enforce a provider billing limit.
+The budget uses **reported usage**. Supply each incremental count once with `--tokens N` on a plan, delegate or result command. Include parent and sub-agent calls, retries and reviews. Unknown usage stays unmeasured. The CLI can pause new starts, but it cannot interrupt an in-flight provider request or enforce a provider billing limit.
 
-```mermaid
-flowchart TD
-    init["Set the goal limit · Economy 1, Balanced 2, Thorough 4<br/>Override with --parallel 1 to 12"] --> state["Read status and reconcile existing sessions"]
-    state --> done{"All assignments accepted?"}
-    done -->|Yes| deliver(["Verify delivery and record the handoff"])
-    done -->|No| budget{"Budget reached?"}
-    budget -->|Yes| pause(["Pause new starts and account for active work"])
-    budget -->|No| slots["Free slots = limit − running − awaiting acceptance"]
-    slots --> ready{"Ready work, free slot<br/>and host capacity?"}
-    ready -->|No| idle["Process reports, wait for completion or surface a blocker"]
-    ready -->|Yes| brief["Send one scoped brief per ready item within capacity"]
-    brief --> handle["Host launches sessions · Parent registers real handles"]
-    handle --> report["Record each result and new token usage once"]
-    report --> verify["Parent checks evidence and accepts, rejects or blocks"]
-    verify --> state
-    idle -->|State changes| state
-```
+![Count all active reservations and reported usage across leads and children. Pause new starts at the token threshold. After a report or decision, recompute capacity and ready work.](docs/flows/budget.svg)
 
 For example, with `--budget 20000` and 18,500 tokens already recorded, a report with `--tokens 1800` raises the total to 20,300. New starts pause. A running tester can still finish. The parent can record its result and must get authorization before raising the limit.
 
@@ -581,7 +496,18 @@ The initial plan accepts 1–100 implementation items. Each needs a unique ID, r
 | `plan` | Read a design and ordered items as JSON from standard input. |
 | `revise` | Submit a corrected multi-item plan after a failed plan review and before implementation begins. |
 | `brief <id>` | Return the design, one assignment and its implementation dependencies. |
-| `start <id> <handle>` | Register the actual host session and increment the attempt. |
+| `reserve <id>` | Allocate a request ID and slot. Optional labels are `--provider`, `--model` and `--workspace`. |
+| `attach <id> <attempt> <handle>` | Bind the returned session to a reservation or recover the original session. |
+| `start <id> <handle>` | Register an existing session with no prior reservation. |
+| `history <id>` | Inspect decisions, attempts, revision, placement and outcomes for one item. |
+| `lost <id> <attempt> "<reason>"` | Keep the slot while confirming whether a session is alive. |
+| `failed <id> <attempt> "<proof>"` | Record confirmed launch failure or exit without a result. |
+| `retry <id> <attempt> "<change>"` | Requeue a failed attempt once its cause has changed. |
+| `cancel <id> <attempt> "<proof>"` | Record confirmed cancellation after stopping the specific session through the host. |
+| `reset <id> <attempt> "<authorization>"` | Requeue a halted or cancelled item after explicit authorization. |
+| `ask <id> <key> "<question>"` | Add a task decision. |
+| `answer <id> <key> "<answer>"` | Record the first answer. The parent handles communication and permissions. |
+| `delegate <lead> <attempt> "<scope>"` | Release declared children of a running team lead within the same goal. |
 | `report <id> <attempt> "<result>"` | Record a sub-agent's claim for verification. |
 | `accept <id> <attempt> "<evidence>"` | Accept a reported item after checking it. |
 | `reject <id> <attempt> "<reason>"` | Count a failed attempt and queue a retry until the limit is reached. |
@@ -632,7 +558,7 @@ The scanner recognizes `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`,
 
 Private mode refreshes facts during initialization, explicit scans and managed delivery. There is no background watcher. Global preference promotion and team sharing are roadmap items.
 
-**Local JSON is protected by filesystem permissions and stored unencrypted.** A managed run keeps the source path and digest, design, requirements, handles, summaries and evidence. Keep secrets, sensitive logs and raw conversations out of these fields. Avoid pasting full `--json` output into public issues. Turning learning off does not disable explicitly requested run storage.
+**Local JSON is protected by filesystem permissions and stored unencrypted.** A managed run keeps the source path and digest, design, requirements, attempt history, placement labels, handles, decisions, summaries and evidence. Keep secrets, sensitive logs and raw conversations out of these fields. Avoid pasting full `--json` output into public issues. Turning learning off does not disable explicitly requested run storage.
 
 ## Troubleshooting
 
@@ -660,6 +586,12 @@ npm pack --dry-run
 ```
 
 The tests use temporary homes and repositories. They exercise installation, private facts, checkpoints, dependency ordering, stale evidence, retry limits, usage thresholds and a simulated launcher. Live model behavior still needs to be checked in each target host.
+
+For a behavioral evaluation, pipe a redacted host trace to the [Orca-derived grader](skills/orchestrator/scripts/evaluate.mjs). It exits nonzero on unexpected launches, stale settlements, duplicate attempts, starts while paused, incorrect cancellation targets, missing evidence or unauthorized sharing. A passing trace only covers the supplied events.
+
+```sh
+echo '{"expectedStarts":1,"events":[{"type":"start","id":"api","attempt":1},{"type":"settled","id":"api","attempt":1}]}' | node skills/orchestrator/scripts/evaluate.mjs
+```
 
 To update a checkout installation, pull the desired revision, run `npm ci` and repeat the install in the same scope. If you track Arnstack as a project dependency, commit the manifest and lockfile, configure Dependabot for that directory and rerun the installer after upgrades. A one-off `npx` command does not add a dependency.
 

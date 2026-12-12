@@ -111,6 +111,102 @@
       "file": "skills/orchestrator/references/assignment.md",
       "sha256": "c921689a3e873ef93cf631628638d175adfb7478be0e0d781d1894092ff17e2f",
       "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "LICENSE",
+      "file": "licenses/orca.txt",
+      "sha256": "ff1b611f80580d49f4b97e93a97b24eb050b0671b26b8afe16341fab699112f3",
+      "modified": false
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/skills/guides/orchestration.md",
+      "file": "skills/orchestrator/references/orca.md",
+      "sha256": "20bb631a76a1d1a9d7a721cf6ffbb7093523c8fee7a7f1d7b83b1ff5c596f576",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/skills/guides/orchestration.md",
+      "file": "skills/orchestrator/references/dispatch.md",
+      "sha256": "20bb631a76a1d1a9d7a721cf6ffbb7093523c8fee7a7f1d7b83b1ff5c596f576",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/skills/guides/orchestration/references/coordinator-loop.md",
+      "file": "skills/orchestrator/references/dispatch.md",
+      "sha256": "e02f9933ebc2fd54b28eae81b78ceb3c2df82e65b68182032ecb45120c3a850d",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/skills/guides/orchestration/references/recovery-and-cleanup.md",
+      "file": "skills/orchestrator/references/dispatch.md",
+      "sha256": "69478953b972b80d68b90482ae1522f6873de8bfa2abc61e007dedf431d04d9d",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/skills/guides/orchestration/references/worker-teardown.md",
+      "file": "skills/orchestrator/references/dispatch.md",
+      "sha256": "f84f13e9e03678f3eed59977a4fd0367f02a5ab25df2963c2897f3e1ffa8d594",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/skills/guides/orchestration/references/placement-and-remote.md",
+      "file": "skills/orchestrator/references/orca.md",
+      "sha256": "89afa729f21a34e4d38b01ac8e9fae6cd3fa47423e0934e5249ab51c56600211",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/main/runtime/orchestration/db/dispatch-context/dispatch-circuit-breaker.ts",
+      "file": "skills/orchestrator/scripts/dispatch.mjs",
+      "sha256": "96d84d43edf34bc1227465b691f3d97b0a49ccb6cce8f001d7420499152738d2",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/main/runtime/orchestration/db/decision-gates/decision-gate-resolution.test.ts",
+      "file": "skills/orchestrator/scripts/dispatch.mjs",
+      "sha256": "76ea0888a1d3e203ec30d27c50ccc37acb735359dcd0d43f9cec1221ce39378c",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/stablyai/orca",
+      "revision": "8eb143f9c211dd2ddb4e953af935ce9865e965db",
+      "source": "src/cli/bot-orchestration-eval/bot-orchestration-eval-grading.ts",
+      "file": "skills/orchestrator/scripts/evaluate.mjs",
+      "sha256": "7a941356ac85d311ba4c4da2a93299dd109ed65d18d605f03c5a0ebca3362eba",
+      "modified": true
+    },
+    {
+      "repository": "https://github.com/garrytan/gstack",
+      "revision": "aca69b8f54cc81613ada0328e1886aaa49623fdd",
+      "source": "LICENSE",
+      "file": "licenses/gstack.txt",
+      "sha256": "e56fbb5b3d95756f3fa1cfefa24732ec79f18ece1ad08a4e79e00df57e8b198c",
+      "modified": false
+    },
+    {
+      "repository": "https://github.com/garrytan/gstack",
+      "revision": "aca69b8f54cc81613ada0328e1886aaa49623fdd",
+      "source": "review/checklist.md",
+      "file": "skills/review/references/checklist.md",
+      "sha256": "c136d31e23c83413488abf729891a4b3079f699b7afc7b3b1d7b486fb287d86e",
+      "modified": true
     }
   ]
 }

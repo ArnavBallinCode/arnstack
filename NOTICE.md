@@ -22,3 +22,11 @@ Arnstack adapted the [auto-improvement engineer](https://github.com/kirodotdev/K
 ## Superpowers
 
 Debug, test and verify use shortened procedures and checklists from [Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills) under the [MIT license](licenses/superpowers.txt). Copyright (c) 2025 Jesse Vincent. See the [source manifest](test/upstream.json) for each original path and digest. Per-file repository and revision fields override the defaults.
+
+## Orca
+
+Copyright (c) 2026 Lovecast Inc. [MIT license](licenses/orca.txt). Arnstack adapts [Orca's orchestration guides](https://github.com/stablyai/orca/tree/8eb143f9c211dd2ddb4e953af935ce9865e965db/src/cli/skills/guides/orchestration), decision gate and dispatch behavior, and bot evaluation checks. The adaptations use a private goal record, host-managed launches, compact output and independent acceptance. Orca's desktop runtime is optional.
+
+## gstack
+
+Copyright (c) 2026 Garry Tan. [MIT license](licenses/gstack.txt). The [review checklist](skills/review/references/checklist.md) adapts the [upstream checks](https://github.com/garrytan/gstack/blob/aca69b8f54cc81613ada0328e1886aaa49623fdd/review/checklist.md) for read-only review without automatic fixes or specialist launches.

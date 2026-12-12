@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="671" viewBox="0 0 840 671" role="img" aria-labelledby="title desc">
+  <title id="title">When can another sub-agent start?</title>
+  <desc id="desc">Count all active reservations and reported usage across leads and children. Pause new starts at the token threshold. After a report or decision, recompute capacity and ready work.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="671" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">RESOURCE LIMITS   /   ONE GOAL</text>
+  <text x="420" y="58" class="heading">When can another sub-agent start?</text>
+  <rect x="123" y="80" width="595" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Economy 1   ·   Balanced 2   ·   Thorough 4</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Override with --parallel 1 to 12. Leads and children share slots.</text>
+  <path class="wire" d="M420 158V202"/>
+  <rect x="235" y="205" width="371" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="238" class="heading">Budget reached?</text>
+  <text x="420" y="263" class="body">Compare reported tokens to the goal cap.</text>
+  <path class="wire" d="M606 244H646"/>
+  <rect x="650" y="205" width="166" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="733" y="238" class="heading" style="fill:#884311">Yes · Pause</text>
+  <text x="733" y="263" class="body" style="fill:#884311">No new starts.</text>
+  <path class="wire" d="M420 283V326"/>
+  <rect x="235" y="329" width="371" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="362" class="heading">Free slot and ready work?</text>
+  <text x="420" y="387" class="body">Check dependencies and host capacity.</text>
+  <path class="wire" d="M606 368H646"/>
+  <rect x="650" y="329" width="166" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="733" y="362" class="heading" style="fill:#884311">No · Wait</text>
+  <text x="733" y="387" class="body" style="fill:#884311">Use host events.</text>
+  <path class="wire" d="M420 407V449"/>
+  <rect x="235" y="452" width="371" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="485" class="heading" style="fill:#fff">Reserve → Launch → Attach</text>
+  <text x="420" y="510" class="body" style="fill:#c1e5ff">Send one brief per ready assignment.</text>
+  <path class="wire" d="M420 530V568"/>
+  <rect x="235" y="571" width="371" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="420" y="604" class="heading" style="fill:#105646">Verify each result</text>
+  <text x="420" y="629" class="body" style="fill:#205b51">Record new usage once per increment.</text>
+  <path class="loop" d="M235 610H109V244H231"/>
+  <rect x="46" y="355" width="126" height="25" rx="8" fill="#fff0da"/>
+  <text x="109" y="373" class="tag">Recalculate</text>
+  <path class="wire" d="M733 407V610H609"/>
+  <text x="492" y="309" class="label">BELOW CAP</text>
+  <text x="476" y="435" class="label">READY</text>
+</svg>

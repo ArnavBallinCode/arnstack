@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="600" viewBox="0 0 840 600" role="img" aria-labelledby="title desc">
+  <title id="title">A review comment or a verified repair?</title>
+  <desc id="desc">A direct review stops after reporting. In a managed run the parent checks two independent reports, reopens faulty work, integrates the fix and repeats both checks.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="600" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">REVIEW   /   PR #88</text>
+  <text x="420" y="58" class="heading">A review comment or a verified repair?</text>
+  <rect x="179" y="80" width="482" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Read the request and the current diff</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Check the actual base, head and acceptance criteria.</text>
+  <path class="wire" d="M420 158V180H191V199"/>
+  <path class="wire" d="M420 158V180H576V199"/>
+  <rect x="38" y="202" width="306" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="191" y="235" class="heading">Review only · $review</text>
+  <text x="191" y="260" class="body">Trace callers and report defects.</text>
+  <rect x="396" y="202" width="360" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="576" y="235" class="heading">Managed · Two fresh sessions</text>
+  <text x="576" y="260" class="body">$review reads code. $test retries export.</text>
+  <path class="wire" d="M191 280V323"/>
+  <path class="wire" d="M576 280V323"/>
+  <rect x="38" y="326" width="306" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="191" y="359" class="heading" style="fill:#105646">Stop in chat</text>
+  <text x="191" y="384" class="body" style="fill:#205b51">No edits or public comments.</text>
+  <rect x="396" y="326" width="360" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="576" y="359" class="heading" style="fill:#fff">Parent · $verify</text>
+  <text x="576" y="384" class="body" style="fill:#c1e5ff">Does retry retain the filter?</text>
+  <path class="wire" d="M576 404V493"/>
+  <rect x="396" y="496" width="360" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="576" y="529" class="heading" style="fill:#105646">Pass · Accept both checks</text>
+  <text x="576" y="554" class="body" style="fill:#205b51">Proceed to authorized delivery.</text>
+  <rect x="38" y="496" width="306" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="191" y="529" class="heading" style="fill:#884311">Fail · $build + $verify</text>
+  <text x="191" y="554" class="body" style="fill:#884311">Reopen UI and integrate again.</text>
+  <path class="loop" d="M396 365H370V535H347"/>
+  <path class="loop" d="M191 496V451H360V241H393"/>
+  <rect x="210" y="436" width="118" height="25" rx="8" fill="#fff0da"/>
+  <text x="269" y="454" class="tag">Rerun both</text>
+</svg>

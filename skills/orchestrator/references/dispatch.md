@@ -1,0 +1,33 @@
+# Supervise a managed assignment
+
+Adapted from Orca's orchestration guide, coordinator loop, recovery and worker teardown. Use the installed host's placement and wake-up rules. Only the root parent writes goal state. Repeat the goal selector on every command.
+
+## Start and return
+
+1. Read `arnstack status --compact`. Process unresolved launches and reports first. Work from ready IDs, actual host capacity and user authorization. If no slot is available, wait for a host event. Never poll. Read only `arnstack flow brief ID` for each selected assignment.
+2. Make each spec self-contained: the target, the change, constraints, what the worker may edit, and the evidence that proves it is done. Say what the deliverable is. Include the goal, item ID, attempt, request ID, base, workspace and remaining budget. Include only relevant, non-secret decisions. Do not give a sub-agent the private state file.
+3. Immediately before launch run `arnstack flow reserve ID --compact`. Optionally record known placement via `--provider`, `--model` and `--workspace`. These are labels, never switches for selecting a live host. The reservation consumes a slot. Match the active entry by ID. Use its request ID for host deduplication if supported.
+4. Launch once. Record the real handle with `arnstack flow attach ID ATTEMPT HANDLE`. Follow the host's continuation instructions. Use `flow start ID HANDLE` only to register a known existing session when there is no reservation. Never register another session for the same attempt.
+5. On wake, process each result once. A failing test can be a successful investigation. Compare the report to its specific acceptance condition. Record a short report, verify the evidence and accept or reject. Never accept a failing delivery requirement. Recompute readiness after every state change. Report each known usage increment once, even on failed attempts. Stop optional work at the budget.
+
+## Decisions
+
+Record an unresolved question with `flow ask ID KEY "question"`. Use a stable key. Answer from the user's existing direction whenever possible. Otherwise ask the user only for the missing decision. Keep unrelated tasks running. Use `flow answer ID KEY "answer"` and convey the answer through the host to any waiting session. Answers are immutable. Replaying the same answer is safe. An answer never approves a permission request.
+
+A live session keeps its slot. For a settled assignment waiting on an external dependency use `flow block ID ATTEMPT "reason"`, record questions on the blocked item and explicitly reopen it when resolved. A queued item waits for all answers and all prerequisites. Store no secrets in questions or evidence.
+
+## Delegation under a lead
+
+Use one root goal. Give a team lead named children via the plan's `lead` field. The lead owns the contract and reports scoped instructions. Validate them before using `flow delegate LEAD ATTEMPT "scope"` to release the children while the lead runs. Include any incremental lead usage with `--tokens N` on delegate. Reserve every child under this same goal before a host launches it. When the host supports nested delegation and the user authorized it, pass each reservation to the lead and require the actual child handle back. Otherwise the root can dispatch the scoped items itself when authorized. Never launch the same child from both sessions.
+
+When there is only one slot, have the lead return its contract first and accept it before dispatching children. An explicit `after` dependency always requires acceptance. A lead's acceptance covers its own contract only. Integration must depend on the actual child IDs. Keep the final checks independent. Settle active descendants before rejecting or replacing a lead.
+
+## Recovery and cleanup
+
+Keep task outcome, dispatch attempt, and process/resource liveness separate. Silence, a timeout, or unverifiable liveness supplies no proof of exit. A settled task can still have live resources.
+
+- Read `flow history ID` for the affected assignment. Compare the latest attempt, request, workspace, revision and handle with the host's evidence. Use `flow lost ID ATTEMPT "reason"` for uncertain liveness. The slot remains occupied. Recover the original handle with `attach`. Never guess or issue a second launch.
+- After confirmed failed launch or confirmed exit without a result use `flow failed ID ATTEMPT "proof"`. Retry only after the cause changes. Use `flow retry ID ATTEMPT "what changed"`, then reserve the same item again. Placement is not inherited.
+- Three consecutive failed starts halt dispatch. A worker's own rejected result does not advance that count. Stop automatic retries. Never route around the breaker with a new goal or item.
+- For an authorized cancellation stop the exact session through the host. Confirm termination or absence before `flow cancel ID ATTEMPT "proof"`. A stop request alone proves nothing. Leave unrelated work intact. Use `flow reset ID ATTEMPT "authorization"` only for an explicitly authorized restart after a halt or cancellation.
+- Use `reject` for an invalid implementation or verification result. After three rejections stop and report. Use the host's cleanup policy. Never delete a user's workspace to recover a task.

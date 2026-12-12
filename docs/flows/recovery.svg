@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="666" viewBox="0 0 840 666" role="img" aria-labelledby="title desc">
+  <title id="title">Recover a launch without starting it twice</title>
+  <desc id="desc">Reserve a slot before launching. If the reply is lost, keep the slot and find the original session. Retry a confirmed failure only after the cause changes. Three failed starts halt dispatch.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="666" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">DISPATCH   /   RECOVERY</text>
+  <text x="420" y="58" class="heading">Recover a launch without starting it twice</text>
+  <rect x="205" y="80" width="430" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Reserve one slot · flow reserve</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Save the request ID before launching.</text>
+  <path class="wire" d="M420 158V191"/>
+  <rect x="205" y="194" width="430" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="227" class="heading">Launch once through the host</text>
+  <text x="420" y="252" class="body">What did the host confirm?</text>
+  <path class="wire" d="M420 272V294H154V314"/>
+  <path class="wire" d="M420 272V294H420V314"/>
+  <path class="wire" d="M420 272V294H686V314"/>
+  <rect x="30" y="317" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="154" y="350" class="heading">Session found</text>
+  <text x="154" y="375" class="body">Attach the real handle.</text>
+  <rect x="296" y="317" width="248" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="420" y="350" class="heading" style="fill:#884311">Reply lost</text>
+  <text x="420" y="375" class="body" style="fill:#884311">Keep the slot. Reconcile.</text>
+  <rect x="562" y="317" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="686" y="350" class="heading">Confirmed failure</text>
+  <text x="686" y="375" class="body">Record the failed launch.</text>
+  <path class="wire" d="M296 356H281"/>
+  <path class="wire" d="M544 356H559"/>
+  <path class="wire" d="M154 395V446"/>
+  <path class="wire" d="M420 395V446"/>
+  <path class="wire" d="M686 395V446"/>
+  <rect x="30" y="449" width="248" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="154" y="482" class="heading" style="fill:#105646">Verify the report</text>
+  <text x="154" y="507" class="body" style="fill:#205b51">Accept or reject evidence.</text>
+  <rect x="296" y="449" width="248" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="420" y="482" class="heading" style="fill:#884311">Still uncertain</text>
+  <text x="420" y="507" class="body" style="fill:#884311">Wait for host evidence.</text>
+  <rect x="562" y="449" width="248" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="686" y="482" class="heading">Cause resolved?</text>
+  <text x="686" y="507" class="body">Retry below three failures.</text>
+  <path class="loop" d="M810 488H823V119H638"/>
+  <rect x="649" y="104" width="150" height="25" rx="8" fill="#fff0da"/>
+  <text x="724" y="122" class="tag">Retry same item</text>
+  <path class="wire" d="M686 527V566"/>
+  <rect x="562" y="569" width="248" height="78" rx="12" fill="#fff3e1" stroke="#e9bd83" stroke-width="1.5"/>
+  <text x="686" y="602" class="heading" style="fill:#884311">Three failed starts</text>
+  <text x="686" y="627" class="body" style="fill:#884311">Halt until authorized.</text>
+</svg>

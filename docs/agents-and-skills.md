@@ -64,6 +64,8 @@ Read from `~/.kiro/agents/kirocrew-conductor.json` and `kirocrew-team-lead.json`
 - **`kirocrew-knowledge` is not a learning agent.** Its whole prompt is a JSON entity-extraction instruction for Crew's Knowledge Library. Only its "extract explicit facts, do not infer" rule is reusable.
 - **Routing rule.** Leaf item goes to the worker. A large item that splits goes to an orchestrator, capped at depth 2.
 
+Arnstack changes Crew’s review schedule. Every managed goal ends with independent review and test. Multi-item plans also receive independent plan review. Direct sessions can stay lightweight.
+
 ## 3. Arnstack agents
 
 Three role definitions draw on Crew. `orchestrator` and `team-lead` are orchestrators. `sub-agent` is the role they dispatch. They are role definitions the host can run. Each one works as plain instructions where the host has no agent files.
@@ -108,7 +110,7 @@ Three role definitions draw on Crew. `orchestrator` and `team-lead` are orchestr
 
 ### C. Other upstreams
 
-Debug, test and verify include selected Superpowers material. Other sources below remain candidates.
+Debug, test and verify include selected Superpowers material. Review also uses the [read-only gstack adaptation](../skills/review/references/checklist.md). The [dispatch procedure](../skills/orchestrator/references/dispatch.md) and [trace grader](../skills/orchestrator/scripts/evaluate.mjs) adapt Orca. Its host runtime is optional. The remaining upstream candidates are listed alongside these sources.
 
 | Arnstack skill | Source | Take only |
 |---|---|---|

@@ -10,7 +10,7 @@ A developer can use one skill directly, coordinate sub-agents or resume a projec
 |---|---|---|
 | Setup | Global or project install, skill and provider selection, private initialization before Git | Managed updates, conflict previews and rollback |
 | Engineering | Existing 16 workflows and eight new skills | Build, debug, design, test, review and verify evaluations |
-| Coordination | BRD plans, dependencies, independent sessions, checkpoints, retry limits and reported usage limits | Live host reconciliation and provider usage integration |
+| Coordination | BRD plans, scoped leads, attempt history, decision gates, independent checks, recovery, trace grading and reported usage limits | Automated host reconciliation and provider usage integration |
 | Learning | Private manifest facts, stale filtering, review and off modes | User corrections, approved global preferences and team sharing |
 | Portability | Host guidance and isolated CLI tests | Live cross-provider comparisons and release validation |
 

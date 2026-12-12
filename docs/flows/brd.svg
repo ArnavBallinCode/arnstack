@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="812" viewBox="0 0 840 812" role="img" aria-labelledby="title desc">
+  <title id="title">From requirements to a verified feature</title>
+  <desc id="desc">The parent revises a rejected plan. API and UI work run together, then integration, independent review and testing. A defect reopens affected work before handoff.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="812" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">BRD   /   SIX ASSIGNMENTS   /   TWO SLOTS</text>
+  <text x="420" y="58" class="heading">From requirements to a verified feature</text>
+  <rect x="188" y="80" width="464" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">$orchestrator · Define the contract</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Map filtered export, retry and integration to checks.</text>
+  <path class="wire" d="M420 158V191"/>
+  <rect x="188" y="194" width="464" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="227" class="heading">1 · A · Plan review</text>
+  <text x="420" y="252" class="body">$review checks requirements and dependencies.</text>
+  <path class="loop" d="M188 233H93V119H185"/>
+  <rect x="36" y="160" width="115" height="25" rx="8" fill="#fff0da"/>
+  <text x="93" y="178" class="tag">Revise plan</text>
+  <path class="wire" d="M420 272V294H240V313"/>
+  <path class="wire" d="M420 272V294H600V313"/>
+  <rect x="85" y="316" width="310" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="240" y="349" class="heading">2 · B · API</text>
+  <text x="240" y="374" class="body">$build + $test · Export rows</text>
+  <rect x="445" y="316" width="310" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="600" y="349" class="heading">2 · C · Dashboard</text>
+  <text x="600" y="374" class="body">$design + $build · Add retry</text>
+  <path class="wire" d="M240 394V416H420V436"/>
+  <path class="wire" d="M600 394V416H420V436"/>
+  <rect x="188" y="439" width="464" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="472" class="heading" style="fill:#fff">3 · D · Integration</text>
+  <text x="420" y="497" class="body" style="fill:#c1e5ff">$build + $verify · Retry against the real API</text>
+  <path class="wire" d="M420 517V539H240V559"/>
+  <path class="wire" d="M420 517V539H600V559"/>
+  <rect x="85" y="562" width="310" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="240" y="595" class="heading">4 · E · Fresh reviewer</text>
+  <text x="240" y="620" class="body">$review · Trace the integrated diff</text>
+  <rect x="445" y="562" width="310" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="600" y="595" class="heading">4 · F · Fresh tester</text>
+  <text x="600" y="620" class="body">$test · Exercise empty results and retry</text>
+  <path class="wire" d="M240 640V660H420V678"/>
+  <path class="wire" d="M600 640V660H420V678"/>
+  <rect x="188" y="681" width="464" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="420" y="714" class="heading">Parent · $verify all requirements</text>
+  <text x="420" y="739" class="body">Accept only current evidence.</text>
+  <path class="loop" d="M652 720H800V355H758"/>
+  <path d="M778 478H800" fill="none" stroke="#b86118" stroke-width="2"/>
+  <rect x="676" y="463" width="102" height="25" rx="8" fill="#fff0da"/>
+  <text x="727" y="481" class="tag">Retry fails</text>
+  <text x="420" y="791" class="label" style="fill:#105646">PASS   /   RECORD LOCAL HANDOFF</text>
+</svg>

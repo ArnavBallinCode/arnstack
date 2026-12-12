@@ -27,7 +27,7 @@ In team-lead mode, apply the [small-task rule](team-lead.md). In orchestrator mo
 
 ## Dispatch and accept
 
-Start only ready assignments within the user's limits, available CLI slots and actual host capacity. If capacity is uncertain, start one and reassess on completion. Keep remaining items queued. Use completion signals instead of polling. A host refusal leaves the item pending. Never invent a session ID.
+Start only ready assignments within the user's limits, available CLI slots and actual host capacity. If capacity is uncertain, start one and reassess on completion. Keep remaining items queued. Use completion signals instead of polling. Record a confirmed launch refusal with `flow failed`. Reconcile uncertain launches before retrying. Never invent a session ID.
 
 Send each sub-agent the requirement, owned files, required evidence and remaining budget. Ask for one short report with evidence locations. Inspect detailed logs only for failures or disputes.
 
