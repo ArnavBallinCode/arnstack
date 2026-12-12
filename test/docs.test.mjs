@@ -9,11 +9,15 @@ test('the README and generated guide resolve pages, diagrams and anchors under /
   const pages = readdirSync('_site', { recursive: true }).filter(path => path.endsWith('index.html'))
   assert.equal(pages.length, 8)
   const check = (url, from) => {
-    if (url.origin !== base.origin) return
+    if (url.origin !== base.origin || url.href === base.origin + '/') return
     assert.ok(url.pathname.startsWith(base.pathname), from + ' links outside the project at ' + url)
     const target = '_site/' + url.pathname.slice(base.pathname.length) + (url.pathname.endsWith('/') ? 'index.html' : '')
     assert.ok(existsSync(target), from + ' links to missing ' + target)
     if (url.hash) assert.ok(readFileSync(target, 'utf8').includes('id="' + url.hash.slice(1) + '"'), url.href)
+  }
+  for (const family of ['inter', 'jetbrains-mono']) {
+    assert.ok(existsSync('_site/' + family + '.woff2'))
+    assert.ok(existsSync('_site/' + family + '-license.txt'))
   }
   for (const path of pages) {
     const html = readFileSync('_site/' + path, 'utf8')

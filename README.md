@@ -6,16 +6,22 @@
 
 ## Install
 
-Run in your project with Node.js 22.20+, npm and Git.
+With Node.js 22.20+, npm and Git, run this once for **all current and future projects on your laptop**.
 
 ```sh
 npm install -g github:ArnavBallinCode/arnstack
-arnstack setup
+arnstack install --global
 ```
 
-For a one-time setup without a global CLI, use `npx --yes github:ArnavBallinCode/arnstack setup`. To install skills across projects, use `arnstack install --global` instead of setup.
+Restart your agent session and try `$debug Fix issue #42 and add a regression test.` You can now switch repositories without reinstalling. Settings, private facts and progress stay separate.
 
-Restart your agent session and try `$debug Fix issue #42 and add a regression test.`
+| Scope | What to run |
+|---|---|
+| Different settings for one repo | `arnstack init --effort economy` inside that repo |
+| Only selected projects | Skip the global skills install. Run `arnstack setup` in each chosen repo. |
+| One project without a global CLI | `npx --yes github:ArnavBallinCode/arnstack setup` |
+
+[Using multiple projects and updating skills](https://angarkar.tech/arnstack/#use-multiple-projects)
 
 ## Skills
 

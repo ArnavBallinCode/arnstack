@@ -1,3 +1,19 @@
+// Share the portfolio preference across pages on angarkar.tech.
+const theme = document.querySelector('#theme')
+function setDark(dark) {
+  document.documentElement.classList.toggle('dark', dark)
+  theme.setAttribute('aria-pressed', String(dark))
+}
+setDark(document.documentElement.classList.contains('dark'))
+theme.onclick = () => {
+  const dark = !document.documentElement.classList.contains('dark')
+  setDark(dark)
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light') } catch {}
+}
+window.addEventListener('storage', event => {
+  if (event.key === 'theme') setDark(event.newValue === 'dark')
+})
+
 const menu = document.querySelector('nav details')
 const mobile = matchMedia('(max-width: 780px)')
 function resize() { menu.open = !mobile.matches }

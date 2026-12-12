@@ -24,7 +24,12 @@ const output = '_site'
 rmSync(output, { recursive: true, force: true })
 mkdirSync(output)
 for (const file of ['style.css', 'guide.js', 'mark.svg']) copyFileSync('site/' + file, join(output, file))
-const logo = '<img src="PREFIXmark.svg" width="32" height="32" alt="">'
+for (const family of ['inter', 'jetbrains-mono']) {
+  const dir = join('node_modules', '@fontsource-variable', family)
+  copyFileSync(join(dir, 'files', family + '-latin-wght-normal.woff2'), join(output, family + '.woff2'))
+  copyFileSync(join(dir, 'LICENSE'), join(output, family + '-license.txt'))
+}
+copyFileSync('licenses/portfolio.txt', join(output, 'portfolio-license.txt'))
 const github = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.02c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>'
 for (const [i, page] of pages.entries()) {
   const root = page.path ? '../' : './'
@@ -61,14 +66,21 @@ for (const [i, page] of pages.entries()) {
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${heading} · Arnstack</title>
 <meta name="description" content="Arnstack • ${heading}. A guide to skills, multi-agent workflows and private project context for coding agents.">
+<script>try { document.documentElement.classList.toggle('dark', localStorage.getItem('theme') === 'dark') } catch {}</script>
+<link rel="preload" href="${root}inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="${base + page.path}">
 <link rel="icon" href="${root}mark.svg"><link rel="stylesheet" href="${root}style.css">
 <script defer src="${root}guide.js"></script></head>
 <body>
 <header><div>
-<a class="brand" href="${root}">${logo.replace('PREFIX',root)}Arnstack</a><span class="docs">Documentation</span>
+<a class="brand" href="https://angarkar.tech/">Arnav Angarkar</a><span class="slash">/</span><a class="docs" href="${root}">Arnstack</a>
 <button id="search" aria-label="Search documentation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><span>Find a page…</span><kbd>/</kbd></button>
 <a class="github" aria-label="GitHub repository" href="${repo}">${github}<span>GitHub ↗</span></a>
+<button id="theme" aria-label="Toggle dark mode" title="Toggle dark mode">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="17" height="17" aria-hidden="true">
+<path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+<g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg>
+</button>
 </div></header>
 <div class="layout">
 <nav aria-label="Documentation"><details open><summary>Browse documentation</summary>${nav}</details></nav>

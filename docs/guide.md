@@ -2,38 +2,64 @@
 
 ## Quick start
 
-Arnstack adds 24 skills to your coding agent. Use one session for a small fix or coordinate several agents for a larger change. Start with a task in chat. A requirements document is optional.
+Arnstack adds 24 skills to your coding agent. If you work across several repositories on one laptop, install the skills once for your user account. Each project still has its own settings, memory and progress.
 
 ### Install with npm
 
-Use Node.js 22.20 or newer, npm and Git. From the project you want to work on, run these two commands.
+Use Node.js 22.20 or newer, npm and Git. Run these commands once from any folder on your laptop.
 
 ```sh
 npm install -g github:ArnavBallinCode/arnstack
-arnstack setup
+arnstack install --global
 ```
 
-The first command installs the CLI from GitHub on your PATH. The second initializes private settings and installs the skills in this project. Confirm the target before replacing matching skills. The default targets are Codex, Claude Code and Antigravity.
+The first command makes `arnstack` available in your terminal. The second installs the skills for Codex, Claude Code and Antigravity under your user account. Confirm the skills you want and review any name conflicts. To target just Codex, use `arnstack install --global --agent codex` for the second command.
+
+Restart your agent session, open any existing or new repository and try `$review Check my changes for regressions.` **You do not need to run setup in each project after a global install.** Other user accounts and other laptops need their own installation.
+
+### Use multiple projects
+
+Suppose you work on a web app and an API. After the global install, use the same skills in both. If you want different defaults, run the following from the folder containing the two projects. Replace `web` and `api` with your actual directory names.
+
+```sh
+arnstack init ./web --effort economy
+arnstack init ./api --learning off
+```
+
+The web app now runs one managed assignment at a time. The API skips private fact scanning. These optional commands save preferences under your home directory without installing skills into either repository. Running a managed goal initializes default settings if needed.
+
+Open a terminal in either project to check its settings and current goal.
+
+```sh
+arnstack memory show
+arnstack status
+```
+
+Status needs an existing run. Ask `$orchestrator Resume the current goal.` in that project's agent session to continue work. Two repositories can each have a goal named `main`. Separate clones and worktrees have their own records. See [privacy and storage](#privacy-and-storage).
+
+### Choose your scope
+
+| What you want | What to run after installing the CLI |
+|---|---|
+| All current and future projects | `arnstack install --global` once per user account |
+| Different defaults in one project | `arnstack init --effort thorough` in that project |
+| Only one project | `arnstack setup` in its root |
+| Only a few projects | `arnstack setup ./web` and `arnstack setup ./api` from their parent folder |
+| Selected skills in one Git repository | `arnstack install --project --agent codex --skill debug test verify` |
+
+**For project-only use, skip the global skills install.** Preview with `arnstack setup --dry-run` before installing. Setup can create a new directory and install project files, including provider links and a lockfile. Check your Git diff before committing. If a generator needs an empty folder, run it first. A local install does not restrict skills already available globally.
 
 ### Try it without a global CLI
 
-Use npx in your repository to run setup once. This still installs project skills. Add `--dry-run` to preview the location and settings without changing the project.
+Run setup in the current project using npx. This installs project skills without keeping a global CLI. Add `--dry-run` to preview changes.
 
 ```sh
 npx --yes github:ArnavBallinCode/arnstack setup
 ```
 
-### Choose your scope
+### Update your skills
 
-| Goal | Command |
-|---|---|
-| Preview installation | `arnstack setup --dry-run` |
-| Start a new project | `arnstack setup ./my-app` |
-| Use only Codex here | `arnstack setup --agent codex` |
-| Install skills across projects | `arnstack install --global` |
-| Install selected skills in a Git project | `arnstack install --project --agent codex --skill debug test verify` |
-
-Use setup for one project or install globally for all projects. Setup leaves application scaffolding and Git initialization to you. If a generator needs an empty directory, run it before installing skills.
+Repeat the npm install command, then repeat the skill install in the same scope. For a global install, update once and restart affected agent sessions. For local copies, repeat setup in each selected project. Preserve any custom changes before replacing matching skills.
 
 ### Ask your agent
 
@@ -590,7 +616,7 @@ echo '{"expectedStarts":1,"events":[{"type":"start","id":"api","attempt":1},{"ty
 
 To refresh a GitHub install, repeat the npm install command and reinstall the skills in the same scope. To update a checkout installation, pull the desired revision, run `npm ci` and repeat the install in the same scope. If you track Arnstack as a project dependency, commit the manifest and lockfile, configure Dependabot for that directory and rerun the installer after upgrades. A one-off `npx` command does not add a dependency.
 
-Build the guide with `npm run docs:build`. Maintainers can publish the generated static files to the dedicated GitHub Pages branch with `npm run docs:deploy`.
+Edit `docs/guide.md` and the templates in `site/`. Run `npm run docs:build` to generate `_site/` locally. When a change merges into `main`, the [Pages workflow](../.github/workflows/pages.yml) builds the guide, checks links and publishes the generated artifact directly to GitHub Pages.
 
 For an npm release, update the package version and lockfile, push the matching `v<version>` tag and manually dispatch the [publish workflow](../.github/workflows/publish.yml) on that tag with npm publishing access configured. It tests the package and checks the version before publishing.
 

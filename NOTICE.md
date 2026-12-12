@@ -30,3 +30,7 @@ Copyright (c) 2026 Lovecast Inc. [MIT license](licenses/orca.txt). Arnstack adap
 ## gstack
 
 Copyright (c) 2026 Garry Tan. [MIT license](licenses/gstack.txt). The [review checklist](skills/review/references/checklist.md) adapts the [upstream checks](https://github.com/garrytan/gstack/blob/aca69b8f54cc81613ada0328e1886aaa49623fdd/review/checklist.md) for read-only review without automatic fixes or specialist launches.
+
+## Portfolio
+
+The docs theme and deployment workflow adapt [Arnav Angarkar’s portfolio](https://github.com/ArnavBallinCode/ArnavBallinCode.github.io/tree/7e6fedd1976cd6dd81a7c0e7eba8e7538186651e) under its [MIT license](licenses/portfolio.txt). The site serves Inter and JetBrains Mono locally with their SIL Open Font License files.
