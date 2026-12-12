@@ -22,6 +22,9 @@ An explicit directory selects that folder, including a new folder or a subprojec
 | Mode | direct | team-lead, orchestrator |
 | Effort | balanced | economy, thorough |
 | Learning | private | review, off |
+| Tracking | ask | github, off |
+
+Tracking decides whether a phased goal opens a GitHub epic with one sub-issue per phase. `github` gives standing authorization for those issue writes only.
 
 Mode and effort are preferences for the agent. The CLI does not start sessions or enforce permissions. Use the host to authorize sub-agents. Use the [coordination instructions](../skills/orchestrator/SKILL.md) to select work.
 

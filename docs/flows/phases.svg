@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="880" viewBox="0 0 840 880" role="img" aria-labelledby="title desc">
+  <title id="title">Ship a large goal phase by phase</title>
+  <desc id="desc">The orchestrator splits a BRD into ordered phases and, when authorized, opens an epic with one sub-issue per phase. Sub-agents build the current phase in parallel. Fresh sessions review and test it, and a defect loops back into the same phase. Each phase ships as one PR. After the merge the orchestrator records it, updates the issues and starts the next phase. The goal finishes after the last phase ships.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-anchor:middle;fill:#162e46}
+      .label {font-size:13px;font-weight:700;letter-spacing:1.6px;fill:#42607a}
+      .heading {font-size:20px;font-weight:650}
+      .small {font-size:17px;font-weight:650}
+      .body {font-size:16px;fill:#3d556b}
+      .wire,.loop {fill:none;stroke:#5e788e;stroke-width:2;stroke-linejoin:round;marker-end:url(#tip)}
+      .loop {stroke:#b86118;stroke-width:2.5;marker-end:url(#back)}
+      .tag {font-size:15px;font-weight:650;fill:#99470e}
+    </style>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#5e788e"/></marker>
+    <marker id="back" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#b86118"/></marker>
+  </defs>
+  <rect width="840" height="880" rx="18" fill="#f4f8fc"/>
+  <text x="420" y="30" class="label">BRD.MD   /   $orchestrator</text>
+  <text x="420" y="58" class="heading">Ship a large goal phase by phase</text>
+
+  <rect x="143" y="80" width="554" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="420" y="113" class="heading" style="fill:#fff">Split the BRD into ordered phases</text>
+  <text x="420" y="138" class="body" style="fill:#c1e5ff">Each phase is one mergeable PR. One plan review checks all.</text>
+  <path class="wire" d="M420 158V193"/>
+
+  <rect x="143" y="196" width="554" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="229" class="heading">Open the epic and one issue per phase</text>
+  <text x="420" y="254" class="body">Only when tracking is authorized. Otherwise ask once.</text>
+  <path class="wire" d="M420 274V309"/>
+
+  <rect x="143" y="312" width="170" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="228" y="345" class="small">Sub-agent A</text>
+  <text x="228" y="370" class="body">build</text>
+  <rect x="335" y="312" width="170" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="345" class="small">Sub-agent B</text>
+  <text x="420" y="370" class="body">build</text>
+  <rect x="527" y="312" width="170" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="612" y="345" class="small">Sub-agent C</text>
+  <text x="612" y="370" class="body">design</text>
+  <text x="612" y="301" class="label" style="font-size:12px">CURRENT PHASE ONLY</text>
+  <path class="wire" d="M228 390V409H420V425"/>
+  <path class="wire" d="M420 390V425"/>
+  <path class="wire" d="M612 390V409H420V425"/>
+
+  <rect x="143" y="428" width="267" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="276" y="461" class="small" style="fill:#fff">Phase review</text>
+  <text x="276" y="486" class="body" style="fill:#c1e5ff">Fresh session, report only</text>
+  <rect x="430" y="428" width="267" height="78" rx="12" fill="#163653" stroke="#163653" stroke-width="1.5"/>
+  <text x="563" y="461" class="small" style="fill:#fff">Phase test</text>
+  <text x="563" y="486" class="body" style="fill:#c1e5ff">Fresh session, no edits</text>
+  <path class="loop" d="M697 467H762V351H700"/>
+  <text x="800" y="400" class="tag">Defect:</text>
+  <text x="800" y="420" class="tag">fix in</text>
+  <text x="800" y="440" class="tag">this phase</text>
+  <path class="wire" d="M276 506V525H420V541"/>
+  <path class="wire" d="M563 506V525H420V541"/>
+
+  <rect x="143" y="544" width="554" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="577" class="heading">One PR for the phase</text>
+  <text x="420" y="602" class="body">Part of #epic · Closes #phase. Your workflow decides who merges.</text>
+  <path class="wire" d="M420 622V657"/>
+
+  <rect x="143" y="660" width="554" height="78" rx="12" fill="#fff" stroke="#c5d4e2" stroke-width="1.5"/>
+  <text x="420" y="693" class="heading">After the merge: flow ship, update issues</text>
+  <text x="420" y="718" class="body">Comment on the phase issue. Update the epic's progress.</text>
+  <path class="loop" d="M143 699H78V351H140"/>
+  <text x="40" y="510" class="tag">Next</text>
+  <text x="40" y="530" class="tag">phase</text>
+  <path class="wire" d="M420 738V773"/>
+
+  <rect x="143" y="776" width="554" height="78" rx="12" fill="#daf3eb" stroke="#95d7c5" stroke-width="1.5"/>
+  <text x="420" y="809" class="heading" style="fill:#105646">Last phase shipped</text>
+  <text x="420" y="834" class="body" style="fill:#205b51">Finish the goal and report what passed.</text>
+</svg>

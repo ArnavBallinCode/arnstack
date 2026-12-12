@@ -109,6 +109,7 @@ In the diagrams, follow the arrows from the top. **Navy** marks coordination and
 - [Fix an issue and open a PR](#fix-an-issue-and-open-a-pr)
 - [Triage several issues with a team lead](#triage-several-issues-with-a-team-lead)
 - [Build a feature from a BRD](#build-a-feature-from-a-brd)
+- [Ship a large BRD phase by phase](#ship-a-large-brd-phase-by-phase)
 - [Review a PR and handle a failed check](#review-a-pr-and-handle-a-failed-check)
 - [Resume a half-finished epic](#resume-a-half-finished-epic)
 - [How many sub-agents run?](#how-many-sub-agents-run) · [How review works](#how-review-works)
@@ -226,6 +227,31 @@ orders · delivery · 6/6 · verify delivery and record handoff
 Use `arnstack flow brief ui --goal orders` to retrieve only the UI assignment and its prerequisites. See [agent commands](#context-and-token-use) for reporting results and retries.
 
 </details>
+
+### Ship a large BRD phase by phase
+
+A BRD that spans several subsystems or can't merge as one reviewable PR runs in phases. Ask for it in chat:
+
+```text
+$orchestrator Implement BRD.md in phases. Track it on GitHub and use $full-stop for each phase PR.
+```
+
+![Split the BRD into phases and open an epic with one issue per phase. Sub-agents build the current phase, fresh sessions review and test it, and it ships as one PR. After the merge the orchestrator updates the issues and starts the next phase.](flows/phases.svg)
+
+1. **Plan.** The parent splits the BRD into ordered phases. Each phase is one mergeable increment with two to six items, for example storage and API first, then the checkout screen. One plan review checks the whole phased plan.
+2. **Track.** With authorization, the parent opens a parent epic and one sub-issue per phase, linked as native sub-issues. It records each URL with `flow track`. With no standing choice, it asks once after plan review.
+3. **Build one phase.** Sub-agents work on the current phase's items in parallel. Later phases stay queued. The phase gets its own independent `<phase>-review` and `<phase>-test`.
+4. **Ship.** The phase goes out as one PR saying `Part of #epic` and `Closes #phase`. The delivery workflow you chose decides who merges. After the merge the parent runs `flow ship <phase> <PR URL>`, comments on the phase issue and updates the epic's progress.
+5. **Next phase.** The next phase starts from the updated default branch. The last phase's checks also cover integration with earlier phases. After the last phase ships, the parent finishes the goal.
+
+```text
+shop · work · 1/8 · phase data (0/2 shipped) · next schema
+shop · ship · 5/8 · phase data (0/2 shipped) · deliver data as one PR, then flow ship data <merged PR URL>
+shop · work · 5/8 · phase checkout (1/2 shipped) · next ui
+shop · delivery · 8/8 · verify delivery and record handoff
+```
+
+Tracking authorizes issue writes only. Pushing, PRs and merges follow `full-stop`, `full-send` or a local handoff. See the [phases reference](../skills/orchestrator/references/phases.md) for the plan format and recovery.
 
 ### Review a PR and handle a failed check
 
@@ -416,6 +442,9 @@ export · plan · 0/0 · $orchestrator resume --goal export
 | `--goal <name>` | Use a named goal instead of `main`. Start with a lowercase letter and use up to 48 lowercase letters, digits, underscores or hyphens. Repeat this flag on subsequent commands for that goal. |
 | `--parallel <N>` | Set 1–12 concurrent assignments when creating the run. |
 | `--budget <tokens>` | Pause new assignments when reported usage reaches this total. |
+| `--track github\|off` | Authorize or decline creating a GitHub epic and phase issues for a phased goal. Defaults to the project's `--tracking` setting, which defaults to asking once. |
+| `arnstack flow track epic\|<phase> <URL>` | Record the epic or a phase issue the host created. |
+| `arnstack flow ship <phase> <URL>` | Record a phase's merged PR and unlock the next phase. |
 | `arnstack status` | Show phase, accepted count, actionable IDs, active attempts and blockers in one line. |
 | `arnstack resume` | Inspect a saved run and recheck its source and final checks. The host reconnects to live sessions. |
 | `--compact` | Return a small JSON summary with ready IDs, active attempts, unresolved launches, questions and blockers. |
@@ -429,7 +458,8 @@ A launcher takes no arguments and returns after its turn. If your agent requires
 1. **Plan.** The parent maps each requirement to an observable condition and lists prerequisites first. A multi-item plan gets a separate plan review before implementation.
 2. **Work.** Independent items can run in parallel. A dependent item waits for its prerequisites. Each assignment has a session handle and an attempt number. A report waits for the parent's verification.
 3. **Review and test.** Both checks run against the integrated result, even for a one-item managed goal. The CLI requires separate handles from the authors and each other. The host and parent must confirm the sessions are actually independent.
-4. **Delivery.** Once every item is accepted, the parent hands back the local result or follows the authorized delivery workflow. It records the outcome with `flow finish`. In private mode this also refreshes project facts.
+4. **Phases.** A phased plan runs one phase at a time. Each phase has its own review and test and ships as one PR before the next phase opens.
+5. **Delivery.** Once every item is accepted, the parent hands back the local result or follows the authorized delivery workflow. It records the outcome with `flow finish`. In private mode this also refreshes project facts.
 
 If a check fails, the parent records evidence and can reassign the item. Three failed attempts reject it. A blocked item waits for its dependency or decision. Changes to the integrated checkout can invalidate final review and testing. If the source document changes, reconcile outstanding assignments before starting a new goal.
 

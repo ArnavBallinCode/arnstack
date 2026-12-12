@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import test from 'node:test'
+
+const cli = resolve('bin/arnstack.mjs')
+const phased = { design: 'Ship orders in two mergeable phases', phases: [
+  { id: 'data', title: 'Order storage', items: [
+    { id: 'schema', requirement: 'R1', condition: 'Orders persist with an idempotency key' },
+    { id: 'api', requirement: 'R2', condition: 'Repeated requests create one order', after: ['schema'] },
+  ] },
+  { id: 'checkout', title: 'Checkout screen', items: [
+    { id: 'ui', mode: 'design', requirement: 'R3', condition: 'Retry after failure succeeds' },
+  ] },
+] }
+
+function fixture(t) {
+  const temp = mkdtempSync(join(tmpdir(), 'arn-phase-'))
+  t.after(() => rmSync(temp, { recursive: true, force: true }))
+  const cwd = join(temp, 'shop')
+  mkdirSync(cwd)
+  execFileSync('git', ['init', '-q', cwd])
+  execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.org', 'commit', '--allow-empty', '-qm', 'base'], { cwd })
+  writeFileSync(join(cwd, 'BRD.md'), '# Orders\nR1 storage. R2 one order. R3 retry.')
+  const env = { PATH: process.env.PATH, HOME: temp, DISABLE_TELEMETRY: '1', CI: '1' }
+  const call = (command, input, error) => {
+    const result = spawnSync(process.execPath, [cli, ...command.split(' ')], {
+      cwd, env, input: input && JSON.stringify(input), encoding: 'utf8', timeout: 10000,
+    })
+    if (error) {
+      assert.equal(result.status, 1, command)
+      return assert.match(result.stderr, error)
+    }
+    assert.equal(result.status, 0, command + result.stderr)
+    return result.stdout.trim()
+  }
+  const state = () => JSON.parse(call('status --compact'))
+  let session = 0
+  const pass = id => {
+    call(`flow start ${id} s${++session}`)
+    call(`flow report ${id} 1 observed`)
+    call(`flow accept ${id} 1 verified`)
+  }
+  return { call, state, pass, cwd }
+}
+
+test('phases run one at a time, each with its own checks, issue and merged PR', t => {
+  const { call, state, pass, cwd } = fixture(t)
+  call('run --track github')
+  call('flow plan', { ...phased, items: [] }, /items or phases/)
+  call('flow plan', { design: 'x', phases: phased.phases.slice(0, 1) }, /2–12 phases/)
+  call('flow plan', phased)
+  const plan = JSON.parse(call('flow brief plan-review'))
+  assert.deepEqual(plan.phases.map(p => p.id), ['data', 'checkout'])
+  assert.match(plan.item.condition, /independently mergeable/)
+  assert.deepEqual(state().track, ['epic', 'data', 'checkout'])
+  pass('plan-review')
+  assert.deepEqual(state().next, ['schema'])
+  assert.equal(state().current, 'data')
+  call('flow start ui early', null, /waiting/)
+  pass('schema')
+  pass('api')
+  assert.deepEqual(state().next, ['data-review', 'data-test'])
+  assert.deepEqual(JSON.parse(call('flow brief data-review')).scope.map(i => i.id), ['schema', 'api'])
+  pass('data-review')
+  pass('data-test')
+  assert.equal(state().phase, 'ship')
+  assert.match(call('status'), /flow ship data/)
+  call('flow ship data https://github.com/o/r/pull/1', null, /epic and phase issue/)
+  call('flow track epic https://github.com/o/r/issues/10')
+  call('flow track data https://github.com/o/r/issues/11')
+  call('flow track data https://github.com/o/r/issues/99', null, /already recorded/)
+  call('flow finish early', null, /open|Ship/)
+  call('flow ship data https://github.com/o/r/pull/1')
+  call('flow ship data https://github.com/o/r/pull/1', null, /already shipped/)
+  // The merge changes the checkout. Shipped checks stay accepted.
+  writeFileSync(join(cwd, 'merged.js'), 'phase one')
+  assert.equal(state().shipped, 1)
+  assert.deepEqual(state().next, ['ui'])
+  call('flow reopen api', null, /already shipped/)
+  const brief = JSON.parse(call('flow brief ui'))
+  assert.equal(brief.item.phase.id, "checkout")
+  pass('ui')
+  assert.match(JSON.parse(call('flow brief checkout-review')).item.condition, /every earlier phase/)
+  pass('checkout-review')
+  pass('checkout-test')
+  call('flow track checkout https://github.com/o/r/issues/12')
+  call('flow ship checkout https://github.com/o/r/pull/2')
+  assert.equal(state().phase, 'delivery')
+  call('flow finish https://github.com/o/r/issues/10')
+  assert.equal(state().phase, 'delivered')
+})
+
+test('phased goals ask once about GitHub tracking and honor the project default', t => {
+  const { call, state } = fixture(t)
+  call('run')
+  call('flow plan', phased)
+  assert.equal(state().track, 'ask')
+  call('flow track epic https://github.com/o/r/issues/1', null, /Turn on tracking/)
+  call('flow track off')
+  assert.equal(state().track, undefined)
+  call('init --tracking github')
+  call('run --goal second')
+  call('flow plan --goal second', phased)
+  assert.deepEqual(JSON.parse(call('status --goal second --compact')).track, ['epic', 'data', 'checkout'])
+  call('init --tracking always', null, /Choose --tracking/)
+})

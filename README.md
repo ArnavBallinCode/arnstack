@@ -57,7 +57,7 @@ Restart your agent session and try `$debug Fix issue #42 and add a regression te
 | Role | What it does |
 |---|---|
 | Direct session | Handles a focused task without delegation. |
-| Orchestrator | Plans the work, assigns it and verifies results. |
+| Orchestrator | Plans the work in phases, assigns it, verifies results and keeps the epic and phase issues current. |
 | Team lead | Handles small tasks and coordinates a subsystem. |
 | Implementation sub-agent | Builds, debugs or designs one assigned change. |
 | Review sub-agent | Independently checks the plan or diff and reports findings. |
@@ -70,6 +70,7 @@ Restart your agent session and try `$debug Fix issue #42 and add a regression te
 | [Fix an issue](https://angarkar.tech/arnstack/workflows/#fix-an-issue-and-open-a-pr) | `$debug Fix #42, verify it and use $file-pr.` |
 | [Group issues](https://angarkar.tech/arnstack/workflows/#triage-several-issues-with-a-team-lead) | `$orchestrator Use team-lead mode for #42, #43 and #57.` |
 | [Build a feature](https://angarkar.tech/arnstack/workflows/#build-a-feature-from-a-brd) | `$orchestrator Implement BRD.md with two slots. Keep it local.` |
+| [Ship a BRD in phases](https://angarkar.tech/arnstack/workflows/#ship-a-large-brd-phase-by-phase) | `$orchestrator Implement BRD.md in phases. Track it on GitHub and use $full-stop per phase.` |
 | [Review a PR](https://angarkar.tech/arnstack/workflows/#review-a-pr-and-handle-a-failed-check) | `$review Check PR #88 against #42. Report only.` |
 | [Resume an epic](https://angarkar.tech/arnstack/workflows/#resume-a-half-finished-epic) | `$reconcile-epic Check #100 and list blockers.` |
 | [Prepare or merge](https://angarkar.tech/arnstack/workflows/#choose-how-far-to-take-a-change) | `$full-stop` leaves the PR open. `$full-send` authorizes merging. |

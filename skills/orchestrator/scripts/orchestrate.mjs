@@ -10,6 +10,7 @@ import { active, begin, compact, decision, integer, line, pending, record, recov
 const presets = { economy: 1, balanced: 2, thorough: 4 }
 const idPattern = /^[a-z][a-z0-9_-]{0,47}$/
 const gates = ['plan-review', 'review', 'test']
+const isGate = item => item.gate || gates.includes(item.id)
 const fail = message => { throw Error(message) }
 function documentHash(path) {
   const info = lstatSync(path)
@@ -51,45 +52,79 @@ function snapshot(root) {
   return hash.digest('hex')
 }
 
+// A large goal ships as ordered phases. Each phase is one reviewable, mergeable increment with its own checks.
 function plan() {
   if (process.stdin.isTTY) fail('Pipe the plan JSON on stdin.')
   const raw = readFileSync(0, 'utf8')
   if (raw.length > 64000) fail('Split this plan into smaller goals.')
-  const { design, items } = JSON.parse(raw)
-  if (!Array.isArray(items) || !items.length || items.length > 100) fail('Expected 1–100 work items.')
-  const seen = new Set(gates)
-  const leads = new Set()
-  const work = items.map(entry => {
-    if (!entry || typeof entry !== 'object') fail('Expected a plan item.')
-    const { id, requirement, condition, mode = 'build', after = [] } = entry
-    if (typeof id !== 'string' || !idPattern.test(id) || seen.has(id)) fail('Use unique lowercase IDs. Review and test IDs are reserved.')
-    if (!['build', 'debug', 'design', 'team-lead'].includes(mode)) fail('Unknown implementation mode.')
-    if (!Array.isArray(after) || after.some(dep => !seen.has(dep) || gates.includes(dep))) fail('Dependencies must name earlier implementation items.')
-    const { lead } = entry
-    if (lead !== undefined) {
-      if (!leads.has(lead) || mode === 'team-lead') fail('Use an earlier team-lead for one level of scoped assignments.')
-    }
-    if (mode === 'team-lead') leads.add(id)
-    seen.add(id)
-    return { id, mode, lead, requirement: line(requirement, 160), condition: line(condition), after, status: 'queued', attempt: 0 }
-  })
-  const gate = (id, condition, after) => ({
-    id, mode: id === 'test' ? 'test' : 'review', condition, after, status: 'queued', attempt: 0,
-  })
-  const ids = work.map(i => i.id)
-  if (work.length > 1) {
-    for (const item of work) item.after.push('plan-review')
-    work.unshift(gate('plan-review', 'Check requirements, architecture, dependencies and existing workflows at risk. Identify UI patterns to reuse where relevant.', []))
+  const { design, items, phases } = JSON.parse(raw)
+  if ((items === undefined) === (phases === undefined)) fail('Provide items or phases, not both.')
+  if (phases !== undefined && (!Array.isArray(phases) || phases.length < 2 || phases.length > 12)) {
+    fail('Use 2–12 phases, or items for a single phase.')
   }
-  work.push(gate('review', 'Independently review the integrated diff against all requirements. Trace side effects on existing consumers. For UI changes, compare with a similar screen and check component reuse and interaction patterns.', ids),
-    gate('test', 'Independently exercise acceptance criteria, integration, failure paths and affected existing workflows. Verify expected side effects. For UI changes, compare rendered states with an existing screen.', ids))
-  return { design: line(design, 1200), items: work }
+  const groups = phases ?? [{ items }]
+  const seen = new Set(gates)
+  const known = new Set()
+  const work = []
+  const phaseList = []
+  // Checks bind to the checkout they verified. Plan review runs before any code exists.
+  const gate = (id, mode, condition, after, phase) => ({ id, mode, condition, after, status: 'queued', attempt: 0, gate: true,
+    ...(id !== 'plan-review' && { check: true }), ...(phase && { phase }) })
+  let previous = []
+  for (const [index, group] of groups.entries()) {
+    if (!group || typeof group !== 'object' || !Array.isArray(group.items) || !group.items.length) fail('Expected 1–100 work items.')
+    let pid
+    if (phases) {
+      pid = group.id
+      if (typeof pid !== 'string' || !idPattern.test(pid) || seen.has(pid)) fail('Use unique lowercase phase IDs.')
+      seen.add(pid)
+      phaseList.push({ id: pid, title: line(group.title, 120), goal: line(group.goal ?? group.title), status: 'open' })
+    }
+    const ids = []
+    const leads = new Set()
+    for (const entry of group.items) {
+      if (!entry || typeof entry !== 'object') fail('Expected a plan item.')
+      const { id, requirement, condition, mode = 'build', after = [], lead } = entry
+      if (typeof id !== 'string' || !idPattern.test(id) || seen.has(id)) fail('Use unique lowercase IDs. Review and test IDs are reserved.')
+      if (!['build', 'debug', 'design', 'team-lead'].includes(mode)) fail('Unknown implementation mode.')
+      if (!Array.isArray(after) || after.some(dep => !known.has(dep))) fail('Dependencies must name earlier implementation items.')
+      if (lead !== undefined && (!leads.has(lead) || mode === 'team-lead')) fail('Use an earlier team-lead for one level of scoped assignments.')
+      if (mode === 'team-lead') leads.add(id)
+      seen.add(id)
+      known.add(id)
+      ids.push(id)
+      work.push({ id, mode, lead, requirement: line(requirement, 160), condition: line(condition),
+        after: [...new Set([...after, ...previous])], status: 'queued', attempt: 0, ...(pid && { phase: pid }) })
+    }
+    if (work.length > 100) fail('Expected 1–100 work items.')
+    if (phases) {
+      const scope = index === groups.length - 1 ? ' Include integration with every earlier phase.' : ''
+      const [review, test] = [pid + '-review', pid + '-test']
+      if (seen.has(review) || seen.has(test)) fail('Phase check IDs are reserved.')
+      seen.add(review).add(test)
+      work.push(gate(review, 'review', `Independently review phase ${pid} against its requirements. Trace side effects on existing consumers and earlier phases. For UI changes, compare with a similar screen and check component reuse and interaction patterns.${scope}`, ids, pid),
+        gate(test, 'test', `Independently exercise phase ${pid} acceptance criteria, failure paths and affected existing workflows, including earlier phases. For UI changes, compare rendered states with an existing screen.${scope}`, ids, pid))
+      previous = [review, test]
+    }
+  }
+  const implementation = work.filter(i => !i.gate)
+  if (implementation.length > 1) {
+    for (const item of implementation) item.after.unshift('plan-review')
+    work.unshift(gate('plan-review', 'review', 'Check requirements, architecture, dependencies and existing workflows at risk. Check that each phase is independently mergeable. Identify UI patterns to reuse where relevant.', []))
+  }
+  if (!phases) {
+    const ids = implementation.map(i => i.id)
+    work.push(gate('review', 'review', 'Independently review the integrated diff against all requirements. Trace side effects on existing consumers. For UI changes, compare with a similar screen and check component reuse and interaction patterns.', ids),
+      gate('test', 'test', 'Independently exercise acceptance criteria, integration, failure paths and affected existing workflows. Verify expected side effects. For UI changes, compare rendered states with an existing screen.', ids))
+  }
+  return { design: line(design, 1200), items: work, ...(phases && { phases: phaseList }) }
 }
 
 function invalidate(run, id) {
   const affected = new Set([id])
   for (const item of run.items) {
     if (item.id !== id && !affected.has(item.lead) && !item.after.some(dep => affected.has(dep))) continue
+    if (run.phases?.some(p => p.id === item.phase && p.status === 'shipped')) fail('Phase already shipped. Put the fix in the next phase or a new goal.')
     if (active(item)) fail('Resolve active downstream tasks before reopening work.')
     affected.add(item.id)
     if (item.status === 'accepted' || item.id === id) item.status = 'queued'
@@ -127,8 +162,11 @@ function change(run, root, args, options) {
     Object.assign(run, revised)
     return
   }
+  if (action === 'track') return track(run, args)
+  if (action === 'ship' && args.length === 3) return ship(run, root, id, value)
   if (action === 'finish' && !value && !run.deliveryEvidence) {
     if (!run.items.length || !run.items.every(i => i.status === 'accepted')) fail('Required checks remain open.')
+    if (run.phases?.some(p => p.status !== 'shipped')) fail('Ship every phase first.')
     run.deliveryEvidence = line(id)
     return
   }
@@ -177,8 +215,43 @@ function change(run, root, args, options) {
     item.report = note
     delete item.snapshot
   } else fail('Invalid transition or duplicate report.')
-  const failure = action === 'reject' ? (gates.includes(id) ? 'verification' : 'implementation') : undefined
+  const failure = action === 'reject' ? (isGate(item) ? 'verification' : 'implementation') : undefined
   record(item, action, { note, failure, revision: item.revision, tokens: tokens && Number(tokens) })
+}
+
+// Issue tracking records links only. The host creates and updates issues under the user's authorization.
+function track(run, [, key, url, ...extra]) {
+  if (extra.length) fail('Use flow track github|off or flow track epic|<phase> <issue URL>.')
+  if (!url) {
+    if (!['github', 'off'].includes(key)) fail('Use flow track github or flow track off.')
+    run.track = key
+    return
+  }
+  if (run.track !== 'github') fail('Turn on tracking with flow track github first.')
+  const link = line(url, 300)
+  if (!/^https:\/\/\S+$/.test(link)) fail('Record the issue URL.')
+  const target = key === 'epic' ? run : run.phases?.find(p => p.id === key)
+  if (!target) fail('Unknown phase.')
+  const field = key === 'epic' ? 'epic' : 'issue'
+  if (target[field] && target[field] !== link) fail('A different issue is already recorded.')
+  target[field] = link
+}
+
+// Shipping a phase records its merged delivery and unlocks the next phase.
+function ship(run, root, id, evidence) {
+  const index = run.phases?.findIndex(p => p.id === id) ?? -1
+  const phase = run.phases?.[index]
+  if (!phase) fail('Unknown phase. Unphased goals use flow finish.')
+  if (phase.status === 'shipped') fail('Phase already shipped.')
+  if (run.phases.slice(0, index).some(p => p.status !== 'shipped')) fail('Ship earlier phases first.')
+  const items = run.items.filter(i => i.phase === id)
+  if (!items.every(i => i.status === 'accepted')) fail('Phase checks remain open.')
+  if (run.track === 'github' && (!run.epic || !phase.issue)) fail('Record the epic and phase issue with flow track first.')
+  phase.status = 'shipped'
+  phase.delivery = line(evidence)
+  phase.revision = revision(root)
+  // Merged work is history. Later phases change the checkout without reopening it.
+  for (const item of items) delete item.snapshot
 }
 
 function checkFresh(run, root) {
@@ -198,7 +271,7 @@ export function orchestrate([command, ...argv]) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
     goal: { type: 'string', default: 'main' }, json: { type: 'boolean' },
     parallel: { type: 'string' }, budget: { type: 'string' }, tokens: { type: 'string' },
-    host: { type: 'string' }, compact: { type: 'boolean' },
+    host: { type: 'string' }, compact: { type: 'boolean' }, track: { type: 'string' },
     provider: { type: 'string' }, model: { type: 'string' }, workspace: { type: 'string' },
   } })
   const { goal, host } = values
@@ -208,7 +281,8 @@ export function orchestrate([command, ...argv]) {
   if (!idPattern.test(goal)) fail('Use a lowercase goal ID.')
   if (values.tokens && command !== 'flow') fail('Only flow results can record usage.')
   if (host && !['run', 'resume'].includes(command)) fail('Use --host with run or resume.')
-  if (command !== 'run' && (values.parallel || values.budget)) fail('Set limits when starting a goal.')
+  if (command !== 'run' && (values.parallel || values.budget || values.track)) fail('Set limits and tracking when starting a goal.')
+  if (values.track && !['github', 'off'].includes(values.track)) fail('Use --track github or --track off.')
   if (command === 'run') {
     if (!positionals.length) {
       if (!existsSync('BRD.md')) fail('No BRD.md in this directory. Use arnstack run <file>.')
@@ -229,7 +303,8 @@ export function orchestrate([command, ...argv]) {
       if (current) fail('Goal exists. Use resume or a new --goal name.')
       return { goal, brd, digest: documentHash(brd), effort: state.effort,
         parallel: integer(values.parallel ?? presets[state.effort], 12),
-        budget: values.budget ? integer(values.budget) : null, used: 0, authors: [], checkers: [], items: [] }
+        budget: values.budget ? integer(values.budget) : null, used: 0, authors: [], checkers: [], items: [],
+        track: values.track ?? (['github', 'off'].includes(state.tracking) ? state.tracking : 'ask') }
     })
   } else if (command === 'flow' && ['brief', 'history'].includes(positionals[0])) {
     const current = read(join(dir, file))
@@ -243,18 +318,23 @@ export function orchestrate([command, ...argv]) {
     const { history, ...brief } = item
     const owner = current.items.find(i => i.id === item.lead)
     if (owner) brief.scope = owner.delegation ?? owner.evidence
+    const phase = current.phases?.find(p => p.id === item.phase)
+    if (phase) brief.phase = { id: phase.id, title: phase.title, goal: phase.goal, ...(phase.issue && { issue: phase.issue }) }
     if (item.mode === 'team-lead') brief.children = current.items.filter(i => i.lead === item.id)
       .map(({ id, requirement, condition }) => ({ id, requirement, condition }))
-    const dependencies = current.items.filter(i => i.id !== 'plan-review' && item.after.includes(i.id))
+    const dependencies = current.items.filter(i => i.id !== 'plan-review' && item.after.includes(i.id) && !(i.gate && i.phase))
       .map(i => [i.id, i.condition, i.evidence])
     return JSON.stringify({ design: current.design, item: brief, dependencies,
-      ...(item.id === 'plan-review' && { scope: current.items.filter(i => !gates.includes(i.id))
-        .map(({ id, requirement, condition, lead, after }) => ({ id, requirement, condition, lead, after })) }),
+      ...(item.gate && phase && { scope: current.items.filter(i => i.phase === phase.id && !i.gate)
+        .map(({ id, requirement, condition }) => ({ id, requirement, condition })) }),
+      ...(item.id === 'plan-review' && { scope: current.items.filter(i => !isGate(i))
+        .map(({ id, requirement, condition, lead, after, phase }) => ({ id, requirement, condition, lead, after, phase })),
+        ...(current.phases && { phases: current.phases.map(({ id, title, goal }) => ({ id, title, goal })) }) }),
       ...(current.budget && { remaining: Math.max(0, current.budget - current.used) }) })
   } else if (command === 'flow') {
     run = update(dir, file, current => {
       if (!current) fail('No run. Start with arnstack run BRD.md')
-      if (!['reject', 'block', 'lost', 'failed', 'cancel'].includes(positionals[0])) checkFresh(current, root)
+      if (!['reject', 'block', 'lost', 'failed', 'cancel', 'ship', 'track'].includes(positionals[0])) checkFresh(current, root)
       change(current, root, positionals, values)
       return current
     })
@@ -277,6 +357,10 @@ export function orchestrate([command, ...argv]) {
   if (values.json) return JSON.stringify({ ...run, ...status })
   const parts = [goal, status.phase, `${status.accepted}/${status.total}`]
   if (status.phase === 'plan') parts.push(`$orchestrator resume --goal ${goal}`)
+  if (status.current) parts.push(`phase ${status.current} (${status.shipped}/${status.phases} shipped)`)
+  if (status.phase === 'ship') parts.push(`deliver ${status.current} as one PR, then flow ship ${status.current} <merged PR URL>`)
+  if (status.track === 'ask') parts.push('ask: track phases on GitHub? flow track github|off')
+  else if (status.track) parts.push('track ' + status.track.join(', '))
   if (status.next.length) parts.push('next ' + status.next.join(', '))
   if (status.active.length) parts.push(status.active.map(i => {
     const request = status.reconcile?.includes(i.id) && i.request ? ' ' + i.request : ''

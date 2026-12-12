@@ -11,6 +11,7 @@ const choices = {
   mode: ['direct', 'team-lead', 'orchestrator'],
   effort: ['balanced', 'economy', 'thorough'],
   learning: ['private', 'review', 'off'],
+  tracking: ['ask', 'github', 'off'],
 }
 const defaults = Object.fromEntries(Object.entries(choices).map(([key, options]) => [key, options[0]]))
 
@@ -102,7 +103,7 @@ function init(args) {
   const { values, positionals } = parseArgs({
     args, allowPositionals: true, options: {
       mode: { type: 'string' }, effort: { type: 'string' }, learning: { type: 'string' },
-      'dry-run': { type: 'boolean' },
+      tracking: { type: 'string' }, 'dry-run': { type: 'boolean' },
     },
   })
   if (positionals.length > 1) throw Error('Expected at most one project directory.')
@@ -127,7 +128,7 @@ function init(args) {
     return state.learning === 'private' ? refresh(root, state) : state
   }
   const state = preview ? configure(read(join(dir, 'project.json'))) : update(dir, 'project.json', configure)
-  return { root, mode: state.mode, learning: state.learning, effort: state.effort, preview: !!preview,
+  return { root, mode: state.mode, learning: state.learning, effort: state.effort, tracking: state.tracking ?? 'ask', preview: !!preview,
     sources: state.learning === 'off' ? [] : Object.keys(state.facts) }
 }
 

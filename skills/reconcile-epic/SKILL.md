@@ -31,6 +31,8 @@ Write issue updates and review summaries using ASD-STE100 principles. Use short 
 - **PRs** — Use the review as the update for an open PR when it covers the relevant status. Repair missing issue references where authorized and useful. Record merged and closed PR outcomes in the issue summaries. Add a PR update only when it contributes information there.
 - **Epic** — Update the progress section in place. Preserve the agreed design and scope. Give a short summary of what reached the intended branch, then list each child with its current status, PR links, and next action. State the remaining merge or delivery order and the most important blocker. Derive any progress count from the verified child states.
 
+For an orchestrated phased goal, also compare `arnstack status --compact` with GitHub. Report a merged phase PR that the run has not recorded as shipped, and the next phase that is ready.
+
 Use the host's issue and PR tools when available. Before editing an issue body, read its latest version and preserve changes outside the progress section. When rerun, compare the current status and review head with the last published update. Skip unchanged records and avoid duplicate comments or reviews. Check what succeeded before retrying a failed write.
 
 Read back the updates and review states. Report the epic link, delivered work, remaining work, PR verdicts, the next action, and any updates you could not publish or verify.

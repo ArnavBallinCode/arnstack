@@ -33,7 +33,7 @@ Use ASD-STE100 principles in the discussion and all issue drafts. Write short, a
 Show the actual titles and body content before publishing.
 
 - **Epic** — Explain the problem, user outcome, scope, agreed system flow, key decisions, and end-to-end acceptance criteria. Add the delivery order and show which sub-issues depend on each other.
-- **Sub-issues** — Split the work into multiple coherent deliverables. For each, state the goal, affected component or entry point, expected behavior, dependencies, concrete acceptance criteria, and how to verify it. Make each ticket understandable on its own. Assign rollout or verification work to the relevant issue, or give it a separate issue if it needs its own owner or gate.
+- **Sub-issues** — For a large feature, make each sub-issue one mergeable phase in delivery order so the [orchestrator](../orchestrator/references/phases.md) can ship it as one PR. Split the work into multiple coherent deliverables. For each, state the goal, affected component or entry point, expected behavior, dependencies, concrete acceptance criteria, and how to verify it. Make each ticket understandable on its own. Assign rollout or verification work to the relevant issue, or give it a separate issue if it needs its own owner or gate.
 - **Approval** — Show the target repository and visibility with the drafts. Ask the user to approve the issue set for publication. Wait for explicit approval before creating or changing any issue. Approval to publish covers the reviewed epic and sub-issues.
 
 ## Publish and verify

@@ -38,6 +38,9 @@ GOOD
 
 > ✅ My "new worktree" default was ignored when starting new threads on existing worktrees. Super unintuitive. Now your preferences always apply.
 
+For a phase of an orchestrated goal, add `Part of <epic URL>` and
+`Closes <phase issue URL>` so the merge updates the tracked issues.
+
 End the description with the public model name and harness that made the
 changes, for example `Created with <model> in <harness>.` Include subagent
 models that wrote part of the change. Use the model name the harness reports.
