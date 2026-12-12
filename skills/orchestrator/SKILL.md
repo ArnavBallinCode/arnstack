@@ -24,6 +24,6 @@ For issue triage or a multi-item goal, follow the [assignment rules](references/
 
 ## Check and close
 
-Use the [acceptance guide](references/acceptance.md) when a deterministic check applies. A report starts verification. Confirm its evidence against the integrated change and the original requirement. Recheck affected results after edits. Preserve user files and stop on cancellation. After three failed checks on one item report it as rejected. Pending work stays open.
+Use the [acceptance guide](references/acceptance.md) when a deterministic check applies. A report starts verification. Confirm its evidence against the integrated change and the original requirement. Require evidence for affected existing workflows and unintended side effects. For UI changes, check the reference screen, reuse decisions and rendered behavior. Keep unverified claims open. Recheck affected results after edits. Preserve user files and stop on cancellation. After three failed checks on one item report it as rejected. Pending work stays open.
 
 Default to a local handoff. Follow explicit delivery and approval instructions. Never interpret a passing check as permission to publish or merge. Return a short outcome, evidence and unresolved decisions. Send updates at milestones or when blocked. Avoid repeating the plan or unchanged state.

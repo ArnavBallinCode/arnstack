@@ -15,6 +15,16 @@ Review the merge-base diff from the caller, including its selected uncommitted a
 
 ## Pass two — regressions and maintainability
 
+**Trace existing behavior before giving a verdict.** Start with each changed contract, default or shared dependency. Find callers outside the feature, including jobs and other screens. Compare the base with the proposed behavior for a representative existing use. Follow side effects such as writes, notifications, cache updates and retries. Check for missing, repeated or reordered effects. Widen coverage when a shared dependency has several distinct uses.
+
+Look for tests that would catch a break in those workflows. Run focused checks when permitted or cite the available evidence and specify what remains untested. Distinguish an intended change from a new regression or a pre-existing failure. For example, after fixing a filtered export, check that an unfiltered export still returns every authorized row and that retry creates only one download.
+
+**When the UI can change**, find the nearest equivalent screen and its shared implementation. Compare layout, spacing, typography, controls, copy and loading, empty, error and keyboard behavior. Check whether an existing component, variant, hook or design token already covers the need. Inspect other consumers of changed shared components and global styles.
+
+Prefer reuse or a small compatible extension. If the established pattern cannot meet a requirement, explain the constraint and check that existing uses remain intact. Cite a concrete mismatch or duplication and its impact. Personal styling preferences alone are insufficient. Use rendered evidence for visual claims and identify any states or viewports that could only be inspected in source.
+
+### Further checks
+
 - Check special values, module initialization, environment changes and ordering of side effects relative to early returns and errors. Compare widened or narrowed guards with the task.
 - Trace repeated queries, nested scans, payload growth and avoidable model calls through representative inputs. Check error, loading and empty UI states, keyboard access and focus restoration when applicable.
 - Verify new files reach the distribution, commands run on supported platforms, CI covers the path and tests distinguish a regression from a timing failure.

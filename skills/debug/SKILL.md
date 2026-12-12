@@ -17,4 +17,4 @@ Adapted by arnstack from Superpowers for scoped assignments.
 | **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |
 | **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |
 
-Record the smallest failing input and the expected result. Trace the bad value back across each relevant boundary. Test one hypothesis at a time. If reproduction fails, return the missing evidence. Preserve the failing case and recheck it after an authorized fix. In a read-only assignment stop at the diagnosis.
+Record the smallest failing input and the expected result. Trace the bad value back across each relevant boundary. Test one hypothesis at a time. If reproduction fails, return the missing evidence. After an authorized fix, recheck the failing case and a previously working path that shares the cause. Check for new side effects, especially on retries. In a read-only assignment stop at the diagnosis.

@@ -10,7 +10,9 @@ metadata:
 
 Adapted by arnstack from Kiro Crew for scoped assignments.
 
-Start with the original request and acceptance criteria. Inspect the plan or current diff against its base without inheriting the author's conclusions. For plans check missing requirements, unsafe assumptions and hidden dependencies. For code trace changed behavior through callers, tests, error paths, permissions and stored data.
+Start with the original request and acceptance criteria. Inspect the plan or current diff against its base without inheriting the author's conclusions. For plans check missing requirements, hidden dependencies and which existing workflows must keep working.
+
+For every change, trace side effects beyond the edited files. Compare affected consumers with the base and check what should stay unchanged. For any UI impact, including indirect changes through shared styles or data, compare the result with an established screen and check reuse of existing components, tokens and interaction patterns. Cite the relevant consumer or UI reference and any gaps, even in a clean review.
 
 Separate observed facts from inferences. Name the specific claim, number or step that is suspect and say why. Check whether the evidence actually measures the requested outcome. Use concrete counterexamples. Inspect performance and accessibility where the change affects them.
 

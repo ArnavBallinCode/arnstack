@@ -77,6 +77,9 @@ reproduction, a screenshot. Use the most direct proof the change allows:
 - Run the checks that the repo's CI runs (typecheck, lint, tests).
 - Add one focused test that fails without the fix, when the behavior has none
   and the repo has a test setup.
+- Exercise existing workflows that share changed code and check their side effects.
+- For UI changes, compare a similar screen and verify reuse of established
+  controls, tokens and interactions. Recheck other uses of shared UI.
 - For UI and runtime behavior, run the app and look at the change. Green mocked
   tests do not prove that the user experience works. Attach screenshots to the
   PR when they help and you have a way to upload them.

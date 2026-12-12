@@ -20,6 +20,8 @@ Map each requirement to an observable check. Run the relevant check on the actua
 | Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
 | Regression test works | Red-green cycle verified | Test passes once |
 | Agent completed | VCS diff shows changes | Agent reports "success" |
+| Existing behavior preserved | Affected consumers exercised and expected side effects checked on the current revision | Only the new scenario passes |
+| UI follows existing patterns | Comparable screen and reuse or justified exception identified, with rendered checks of affected states | Source inspection alone |
 | Requirements met | Line-by-line checklist | Tests passing |
 
 Keep unavailable checks open. Give the parent the shortest evidence that supports each verdict. Never infer permission to publish from verification.

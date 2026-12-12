@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import test from 'node:test'
+
+test('the README and generated guide resolve pages, diagrams and anchors under /arnstack/', () => {
+  execFileSync(process.execPath, ['site/build.mjs'])
+  const base = new URL('https://angarkar.tech/arnstack/')
+  const pages = readdirSync('_site', { recursive: true }).filter(path => path.endsWith('index.html'))
+  assert.equal(pages.length, 8)
+  const check = (url, from) => {
+    if (url.origin !== base.origin) return
+    assert.ok(url.pathname.startsWith(base.pathname), from + ' links outside the project at ' + url)
+    const target = '_site/' + url.pathname.slice(base.pathname.length) + (url.pathname.endsWith('/') ? 'index.html' : '')
+    assert.ok(existsSync(target), from + ' links to missing ' + target)
+    if (url.hash) assert.ok(readFileSync(target, 'utf8').includes('id="' + url.hash.slice(1) + '"'), url.href)
+  }
+  for (const path of pages) {
+    const html = readFileSync('_site/' + path, 'utf8')
+    for (const [, ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+      check(new URL(ref, new URL(path, base)), path)
+    }
+  }
+  for (const [, ref] of readFileSync('README.md', 'utf8').matchAll(/\]\((https:\/\/angarkar\.tech\/[^)]+)\)/g)) {
+    check(new URL(ref), 'README.md')
+  }
+})

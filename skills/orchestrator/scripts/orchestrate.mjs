@@ -79,10 +79,10 @@ function plan() {
   const ids = work.map(i => i.id)
   if (work.length > 1) {
     for (const item of work) item.after.push('plan-review')
-    work.unshift(gate('plan-review', 'Check BRD coverage, architecture and dependencies before dispatch.', []))
+    work.unshift(gate('plan-review', 'Check requirements, architecture, dependencies and existing workflows at risk. Identify UI patterns to reuse where relevant.', []))
   }
-  work.push(gate('review', 'Independently review integrated changes against all requirements.', ids),
-    gate('test', 'Independently exercise acceptance criteria, integration and failure paths.', ids))
+  work.push(gate('review', 'Independently review the integrated diff against all requirements. Trace side effects on existing consumers. For UI changes, compare with a similar screen and check component reuse and interaction patterns.', ids),
+    gate('test', 'Independently exercise acceptance criteria, integration, failure paths and affected existing workflows. Verify expected side effects. For UI changes, compare rendered states with an existing screen.', ids))
   return { design: line(design, 1200), items: work }
 }
 

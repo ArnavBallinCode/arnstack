@@ -20,6 +20,8 @@ Explain the user problem, who has it, the desired outcome, and the scope in ever
 
 Start with a high-level design sketch. Follow one example through every component that participates, from the user's first action to the final result. Explain what data each component receives, what it does, what it passes on, and where the system saves state. Add a small diagram when the flow spans several components.
 
+Identify existing workflows that share this code and how to prove their behavior stays intact. For UI work, name a comparable screen and the components or patterns to reuse before proposing new ones.
+
 Walk through the main path and the failure paths that matter. Cover permissions, retries, existing data, compatibility, rollout, and rollback where they affect the design. Use the same example to show what the user sees when a step fails. For decisions with meaningful tradeoffs, show the options and explain the recommended choice in terms of the user's goals.
 
 Pause at decisions that materially change scope or behavior. Ask focused questions and update the plan from the answers. Give the user the full flow and the proposed issue breakdown for review. If the user revises a decision, update the affected flow, acceptance criteria, and issues before asking to publish.

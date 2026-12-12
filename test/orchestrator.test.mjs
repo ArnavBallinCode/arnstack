@@ -28,9 +28,12 @@ test('packed archive contains original commands, orchestrator, references and up
   const [pack] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json', '--ignore-scripts']))
   const files = new Set(pack.files.map(f => f.path))
   const readme = read('README.md')
-  const diagrams = [...readme.matchAll(/!\[([^\]]+)\]\((docs\/[^)]+\.svg)\)/g)]
+  for (const name of catalog) assert.ok(readme.includes('](skills/' + name + '/SKILL.md)'))
+  assert.ok(files.has('docs/guide.md'))
+  const diagrams = [...read('docs/guide.md').matchAll(/!\[([^\]]+)\]\(([^)]+\.svg)\)/g)]
   assert.ok(diagrams.length >= 10)
-  for (const [, alt, path] of diagrams) {
+  for (const [, alt, image] of diagrams) {
+    const path = 'docs/' + image
     assert.ok(files.has(path), path)
     assert.ok(alt.trim() && read(path).includes('<desc id="desc">'), path)
   }

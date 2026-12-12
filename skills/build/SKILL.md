@@ -12,6 +12,8 @@ Adapted by arnstack from Kiro Crew for scoped assignments.
 
 Read the requirement, acceptance condition and repository instructions. Inspect the relevant execution path and current edits. Resolve conflicting ownership before writing. Use host-managed isolation for concurrent changes.
 
+Trace shared callers and side effects before editing. Identify what must stay unchanged and cover the affected existing paths. For UI changes, inspect a comparable screen first. Reuse its components, tokens and interaction patterns where they fit. Explain any necessary departure and preserve existing consumers.
+
 Read the supplied evidence and implement the smallest correct change in the assigned worktree. For a bug, write a deterministic reproducing test and fix the cause. For performance, preserve behavior.
 
 Exercise the user-visible outcome and relevant regression checks. Inspect the final diff. Never weaken tests, change the measurement criteria, publish or merge as a sub-agent. Report the changed paths, revision, evidence and any gaps. Leave independent acceptance to the parent.

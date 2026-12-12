@@ -84,7 +84,9 @@ For a `MODERNISE` disposition:
 4. Compare the pre-rebase and post-rebase commit series with `git range-diff`
    and inspect the final diff. Confirm that no intentional behavior disappeared
    and no already-landed behavior was reintroduced.
-5. Run the repository's focused checks for the touched area. Distinguish real
+5. Trace side effects on existing consumers against the updated base. For UI
+   changes, compare with current screens and reuse established patterns.
+   Run the repository's focused checks for the touched area. Distinguish real
    failures from pre-existing or infrastructure failures.
 6. Push with `--force-with-lease` tied to the previously observed remote head.
    If the lease fails, fetch and reassess rather than overwriting new work.

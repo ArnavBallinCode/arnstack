@@ -26,12 +26,18 @@
     "node": ">=22.20.0"
   },
   "scripts": {
-    "test": "node --check bin/arnstack.mjs && node --test test/*.test.mjs"
+    "test": "node --check bin/arnstack.mjs && node --test test/*.test.mjs",
+    "docs:build": "node site/build.mjs",
+    "docs:deploy": "npm run docs:build && npx --yes gh-pages@6.3.0 -d _site --nojekyll"
   },
   "dependencies": {
     "skills": "^1.9.1"
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "devDependencies": {
+    "marked": "18.4.1"
+  },
+  "homepage": "https://angarkar.tech/arnstack/"
 }

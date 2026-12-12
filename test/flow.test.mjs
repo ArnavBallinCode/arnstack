@@ -82,6 +82,16 @@ test('BRD through handoff with real Git, recovery, independent checks and stale 
   call('resume', null, /BRD changed/)
 })
 
+test('managed briefs cover existing consumers, side effects and UI consistency', t => {
+  const { call } = fixture(t)
+  call('run brief.md')
+  call('flow plan', spec)
+  const condition = id => JSON.parse(call('flow brief ' + id)).item.condition
+  assert.match(condition('plan-review'), /existing workflows.*UI patterns/)
+  assert.match(condition('review'), /side effects.*existing consumers.*component reuse.*interaction patterns/)
+  assert.match(condition('test'), /existing workflows.*side effects.*rendered states/)
+})
+
 test('budget, retry limit, dependency validation and stale attempts', t => {
   const { call, state } = fixture(t)
   call('run brief.md --budget 100')
@@ -112,9 +122,9 @@ test('host bridge passes a short instruction and keeps the goal after failure', 
   assert.equal(state().phase, 'plan')
 })
 
-test('README export plan schedules six assignments in four rounds with two slots', t => {
+test('Guide export plan schedules six assignments in four rounds with two slots', t => {
   const { call, write } = fixture(t)
-  const readme = readFileSync('README.md', 'utf8')
+  const readme = readFileSync('docs/guide.md', 'utf8')
   const [, start, submit, input] = readme.match(/^(arnstack run BRD\.md --goal orders .+)\n(arnstack flow plan --goal orders) <<'JSON'\n([^]*?)\nJSON$/m)
   const expected = readme.match(/^orders · (work|delivery) · .+$/gm)
   write('BRD.md', 'R1 filtered orders. R2 retry. R3 integration.')
