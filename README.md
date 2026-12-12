@@ -2,7 +2,7 @@
 
 24 skills for planning, building, reviewing and shipping software with coding agents. Works with Codex, Claude Code and Antigravity.
 
-[Documentation](https://angarkar.tech/arnstack/) · [Workflow diagrams](https://angarkar.tech/arnstack/workflows/) · [CLI reference](https://angarkar.tech/arnstack/commands/)
+[Arnstack](https://angarkar.tech/arnstack/) · [Quick start](https://angarkar.tech/arnstack/quick-start/) · [Workflow diagrams](https://angarkar.tech/arnstack/workflows/) · [CLI reference](https://angarkar.tech/arnstack/commands/)
 
 ## Install
 
@@ -21,7 +21,7 @@ Restart your agent session and try `$debug Fix issue #42 and add a regression te
 | Only selected projects | Skip the global skills install. Run `arnstack setup` in each chosen repo. |
 | One project without a global CLI | `npx --yes github:ArnavBallinCode/arnstack setup` |
 
-[Using multiple projects and updating skills](https://angarkar.tech/arnstack/#use-multiple-projects)
+[Using multiple projects and updating skills](https://angarkar.tech/arnstack/quick-start/#use-multiple-projects)
 
 ## Skills
 

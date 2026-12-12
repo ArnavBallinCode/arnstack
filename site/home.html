@@ -1,0 +1,68 @@
+<main class="home">
+  <section class="hero">
+    <div class="intro">
+      <div class="eyebrow"><span></span> Arnstack · Open source</div>
+      <h1>Your software<br><em>factory.</em></h1>
+      <p>Arnstack is the collection of 24 skills I use to turn an issue, a rough idea or a full product brief into a reviewed pull request.</p>
+      <p>Bring the coding agent and subscription you already use. Arnstack runs inside your workflow.</p>
+      <div class="actions"><a class="primary" href="#examples">See it in action ↓</a><a href="./quick-start/">Get started →</a></div>
+    </div>
+    <div class="factory">{{factory}}</div>
+  </section>
+  <section class="compat">
+    <h2 class="eyebrow">Works with</h2>
+    <span>Codex</span><span>Claude Code</span><span>Antigravity</span><span>+ compatible skill hosts</span>
+  </section>
+  <section id="examples" class="examples">
+    <div class="eyebrow">Inside the factory</div>
+    <h2>What are you working on?</h2>
+    <p>Pick an example to see who does the work and where the agent stops.</p>
+    <div class="choices" role="group" aria-label="Choose an example" hidden>
+      <button aria-controls="issue" aria-pressed="true">Fix an issue</button>
+      <button aria-controls="brief" aria-pressed="false">Build a feature</button>
+      <button aria-controls="review" aria-pressed="false">Review a PR</button>
+    </div>
+    <article id="issue">
+      <pre><code>$debug Fix #42. Exporting from page two loses my filters. Add a regression test and keep the patch local.</code></pre>
+      <ol>
+        <li><strong>Reproduce</strong>Compare the filters sent by the list and the export request.</li>
+        <li><strong>Fix the cause</strong>Write a failing test and reuse the list’s filter logic.</li>
+        <li><strong>Prove it</strong>Check filtered and unfiltered exports. Return the local patch.</li>
+      </ol>
+      <a href="./workflows/#fix-an-issue-and-open-a-pr">One session · See the issue workflow →</a>
+    </article>
+    <article id="brief">
+      <pre><code>$orchestrator Build the CSV export in BRD.md. Use two sub-agents at a time. Leave the changes for me to review.</code></pre>
+      <ol>
+        <li><strong>Scope the work</strong>Agree on an API contract and have a fresh reviewer check the plan.</li>
+        <li><strong>Build in parallel</strong>Split the endpoint and dashboard between agents, then integrate.</li>
+        <li><strong>Check the result</strong>Separate agents review the diff and test retries. Reopen failed work.</li>
+      </ol>
+      <a href="./workflows/#build-a-feature-from-a-brd">Six assignments · See all four rounds →</a>
+    </article>
+    <article id="review">
+      <pre><code>$review Check PR #88 against #42. Look for regressions and UI inconsistencies. Report here without editing.</code></pre>
+      <ol>
+        <li><strong>Read the diff</strong>Compare the branch with its base and the original issue.</li>
+        <li><strong>Trace side effects</strong>Follow shared callers and compare the retry control with similar screens.</li>
+        <li><strong>Report findings</strong>Explain the trigger, location and impact. Leave the code and PR alone.</li>
+      </ol>
+      <a href="./workflows/#review-a-pr-and-handle-a-failed-check">Read-only review · See the review loop →</a>
+    </article>
+  </section>
+  <section class="story">
+    <div><div class="eyebrow">Why I built it</div><h2>I wanted my workflow to travel with me.</h2></div>
+    <div>
+      <p>I switch between projects and coding agents. I want them to pick up the conventions of each repo, check what a fix might break and show me the evidence before calling it done.</p>
+      <p>So I put my GitHub routines together with the parts I like best from <a href="https://github.com/obra/superpowers">Superpowers</a> for debugging, <a href="https://github.com/kirodotdev/KiroCrew">Kiro Crew</a> for splitting work, <a href="https://github.com/stablyai/orca">Orca</a> for recovery and <a href="https://github.com/garrytan/gstack">gstack</a> for review.</p>
+      <p>I install the skills once across my laptop. Each project keeps its own context. A small fix can stay in one session. For bigger jobs, the host provides the tools and sub-agents it supports.</p>
+      <span>— Arnav Angarkar</span>
+    </div>
+  </section>
+  <section class="explore">
+    <div class="eyebrow">Documentation</div>
+    <h2>Make it yours.</h2>
+    <p>Arnstack is free and open source. Your provider’s access, usage limits and charges still apply.</p>
+    <div class="directory">{{directory}}</div>
+  </section>
+</main>

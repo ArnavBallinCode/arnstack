@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 458" role="img" aria-labelledby="factory-title">
+  <title id="factory-title">The Arnstack orchestrator connects planning, implementation, testing and review.</title>
+  <defs>
+    <linearGradient id="lid" x2="0.25" y2="1"><stop stop-color="#6299ff"/><stop offset="1" stop-color="#1555e9"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#173eb6"/><stop offset="1" stop-color="#255ef6"/></linearGradient>
+    <pattern id="mesh" width="64" height="36" patternUnits="userSpaceOnUse"><path d="M0 0L64 36M64 0L0 36" stroke="currentColor" opacity=".1" fill="none"/></pattern>
+    <radialGradient id="fade"><stop offset=".42" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="floor"><ellipse cx="310" cy="231" rx="308" ry="224" fill="url(#fade)"/></mask>
+    <g id="pad" stroke-linejoin="round" stroke-width="1.6">
+      <path d="M-72 12 0-27 72 12 0 51Z" fill="currentColor" opacity=".09" stroke="none"/>
+      <path d="M-72-6 0 33 72-6V5L0 44-72 5Z" fill="var(--side)"/>
+      <path d="M0 33V44M-72-6 0-45 72-6 0 33Z" fill="var(--top)"/>
+      <path d="M-57-6 0-37 57-6 0 25Z" stroke="var(--groove)" fill="none"/>
+      <path d="M-62 4l12 6" stroke="var(--primary)" stroke-width="3"/>
+    </g>
+    <g id="blade" stroke="#1036a5" stroke-linejoin="round" stroke-width="1.8">
+      <path d="M-107 0 0 58 107 0V19L0 77-107 19Z" fill="url(#edge)"/>
+      <path d="M0 58 107 0V19L0 77Z" fill="#1239a8"/>
+      <path d="M-107 0 0-58 107 0 0 58Z" fill="url(#lid)"/>
+      <path d="M-94 0 0-51 94 0 0 51Z" fill="none" stroke="#99bfff" opacity=".72"/>
+      <path d="M-94 17l17 9m5 3 3 1.5" fill="none" stroke="#aee1ff" stroke-width="3"/>
+      <path d="M77 24v7m6-10v7m6-10v7m6-10v7" stroke="#659cff"/>
+    </g>
+    <path id="circuit" d="M113 120 310 227 507 120M113 334 310 227 507 334M113 120 310 13 507 120M113 334 310 441 507 334"/>
+  </defs>
+  <rect width="620" height="458" fill="url(#mesh)" mask="url(#floor)"/>
+  <g fill="none" stroke-linejoin="round">
+    <use href="#circuit" stroke="var(--groove)" stroke-width="7"/>
+    <use href="#circuit" stroke="var(--top)" stroke-width="4"/>
+    <use href="#circuit" class="signal" stroke="var(--primary)" stroke-dasharray="16 96" stroke-width="3" stroke-linecap="round"/>
+    <path d="M113 120 33 164V291L113 334M507 120 587 164V291L507 334" stroke="var(--groove)" stroke-width="2" stroke-dasharray="4 5"/>
+  </g>
+  <g stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g transform="translate(113 120)">
+      <use href="#pad"/>
+      <g transform="matrix(1 .54 -1 .54 0 -6)"><rect x="-14" y="-19" width="28" height="38" rx="3"/><path d="M-7-9H7M-7 0H7M-7 9H1"/></g>
+    </g>
+    <g transform="translate(507 120)">
+      <use href="#pad"/>
+      <g transform="matrix(1 -.54 1 .54 0 -6)"><path d="m-10-10-10 10 10 10m20-20 10 10-10 10M4-15-4 15"/></g>
+    </g>
+    <g transform="translate(113 334)">
+      <use href="#pad"/>
+      <g transform="matrix(1 .54 -1 .54 0 -6)"><circle r="18"/><path d="m-9 0 6 6L10-7" stroke="var(--primary)"/></g>
+    </g>
+    <g transform="translate(507 334)">
+      <use href="#pad"/>
+      <g transform="matrix(1 -.54 1 .54 0 -6)"><circle cx="-4" cy="-4" r="14"/><path d="M6 6 19 19"/></g>
+    </g>
+  </g>
+  <g transform="translate(310 214)">
+    <path d="M-122 27 0-39 122 27 0 93Z" fill="#2364ff" opacity=".13"/>
+    <use href="#blade" y="6"/>
+    <use href="#blade" y="-25"/>
+    <g class="float">
+      <use href="#blade" y="-56"/>
+      <path d="m-41-65 41-22 41 22-41 22zM-41-54 0-32 41-54M-41-43 0-21 41-43" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/>
+      <path d="m-41-65 41-22 41 22-41 22z" fill="white"/>
+    </g>
+  </g>
+  <g fill="currentColor" font-size="16" font-weight="600" text-anchor="middle">
+    <text x="113" y="53">Plan</text><text x="507" y="53">Build</text>
+    <text x="113" y="412">Test</text><text x="507" y="412">Review</text>
+  </g>
+  <rect x="229" y="324" width="162" height="34" rx="17" fill="var(--card)" stroke="var(--groove)"/>
+  <text x="310" y="346" font-size="15" font-family="JetBrains Mono, monospace" fill="var(--primary)" text-anchor="middle">$orchestrator</text>
+</svg>

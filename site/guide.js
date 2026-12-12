@@ -16,7 +16,7 @@ window.addEventListener('storage', event => {
 
 const menu = document.querySelector('nav details')
 const mobile = matchMedia('(max-width: 780px)')
-function resize() { menu.open = !mobile.matches }
+function resize() { if (menu) menu.open = !mobile.matches }
 resize()
 mobile.addEventListener('change', resize)
 
@@ -63,4 +63,18 @@ for (const block of document.querySelectorAll('pre')) {
     setTimeout(() => button.textContent = 'Copy', 1800)
   }
   block.prepend(button)
+}
+
+const choices = document.querySelector('.choices')
+if (choices) {
+  const buttons = choices.querySelectorAll('button')
+  function select(active) {
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button === active))
+      document.getElementById(button.getAttribute('aria-controls')).hidden = button !== active
+    }
+  }
+  for (const button of buttons) button.onclick = () => select(button)
+  select(buttons[0])
+  choices.hidden = false
 }
