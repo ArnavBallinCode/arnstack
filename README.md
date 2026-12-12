@@ -110,6 +110,7 @@ Pick the outcome you want. The examples use a fictional orders project. Replace 
 - [Review a PR and handle a failed check](#review-a-pr-and-handle-a-failed-check)
 - [Resume a half-finished epic](#resume-a-half-finished-epic)
 - [How many sub-agents run?](#how-many-sub-agents-run) · [How review works](#how-review-works)
+- [Token budget and dispatch](#context-and-token-use) · [Delivery and merge decisions](#choose-how-far-to-take-a-change)
 
 ### Fix an issue and open a PR
 
@@ -121,6 +122,25 @@ $file-pr to open a PR linked to #42. Leave it open for me.
 
 **Expected shape: one session, zero sub-agents.** The bug, test and fix share one code path. The same session can follow each procedure below. This is an example sequence you can request, rather than an automatic chain triggered by `$debug`.
 
+```mermaid
+flowchart TD
+    request(["Fix issue #42 and open a PR"]) --> scope["Read the issue, existing PRs and repo rules"]
+    scope --> debug["$debug · Trace the page 2 export request"]
+    debug --> reproduce{"Filter loss reproduced?"}
+    reproduce -->|No| missing["Report what was tried and the missing input"]
+    reproduce -->|Yes| regression["$test · Prove that an unpaid row leaks into the CSV"]
+    regression --> fix["$build · Reuse the list filters for export"]
+    fix --> verify{"$verify · Both cases pass?"}
+    verify -->|No| debug
+    verify -->|Yes| delivery{"Delivery scope?"}
+    delivery -->|Local only| patch(["Return the patch and test results"])
+    delivery -->|Open a PR| pr["$file-pr · Check the diff and link issue #42"]
+    pr --> url(["Return the PR URL and leave it open"])
+```
+
+<details>
+<summary>What to check at each step</summary>
+
 | Step | Skill or tool | What the session does |
 |---|---|---|
 | Establish scope | Host GitHub tools | Read #42, discussion, existing PRs and contribution rules. Confirm whether the export should contain all matching rows or only the current page. |
@@ -129,6 +149,8 @@ $file-pr to open a PR linked to #42. Leave it open for me.
 | Fix | `build` | Reuse the filter serialization already used by the list request. Leave unrelated pagination code alone. |
 | Prove it | `verify` | Run the failing case again, check unfiltered export and run the relevant suite. Say whether the browser path was exercised. |
 | Deliver | `file-pr` | Inspect the diff, check for an existing PR, link #42 and summarize the evidence. Return the PR URL. |
+
+</details>
 
 For a local patch, replace the last sentence with “Keep changes local. Do not push.” For a fork-only contribution, start with `$work-later Solve upstream issue #42 in my fork`. To request independent review, specify a fresh session or use the managed workflow below.
 
@@ -140,6 +162,20 @@ Group related fixes, use at most two sub-agents at once and keep changes local.
 ```
 
 The lead reads the issues and linked PRs. It finds that #42 and #43 both lose the same filter, while #57 concerns duplicate receipt emails. The lead can handle the classification immediately. The two fixes require separate investigations.
+
+```mermaid
+flowchart TD
+    lead["$orchestrator · Team lead reads #42, #43 and #57"] --> group["Group #42 and #43 by root cause"]
+    group --> plan["Fresh $review · Check scope and file ownership"]
+    plan --> split{"Can both fixes proceed independently?"}
+    split -->|No| serial["Lead combines or sequences the changes"]
+    split -->|Yes| a["A · Export filters · #42 and #43<br/>$debug → $test → $build"]
+    split -->|Yes| b["B · Duplicate receipts · #57<br/>$debug → $test → $build"]
+    a --> proof["Lead · $verify each result against its issue"]
+    b --> proof
+    serial --> proof
+    proof --> report(["Return local changes and evidence per issue"])
+```
 
 | Owner | Skills | Assignment and evidence |
 |---|---|---|
@@ -163,6 +199,30 @@ The parent reads the business requirements document (BRD) and the current export
 
 **One possible schedule with two slots** is shown below. The labels A–F identify example sessions. They are not additional agent types or model names.
 
+```mermaid
+flowchart TD
+    brd(["BRD.md · CSV and retry"]) --> parent["$orchestrator · Set two slots<br/>Map requirements to tests<br/>Agree on the API"]
+    parent --> a["1 · A · $review<br/>Check scope and dependencies"]
+    a --> accept{"Parent accepts plan?"}
+    accept -->|No| revise["Revise plan"]
+    revise --> a
+    accept -->|Yes| api["2 · B · API<br/>$build + $test<br/>Filter and export orders"]
+    accept -->|Yes| ui["2 · C · UI<br/>$design + $build<br/>Add retry with a fixture"]
+    api --> join["Parent · $verify results"]
+    ui --> join
+    join --> integrate["3 · D · Integration<br/>$build + $verify<br/>Connect UI to real API"]
+    integrate --> check["Parent accepts integration<br/>Check the same revision"]
+    check --> review["4 · E · $review<br/>Inspect the integrated diff"]
+    check --> test["4 · F · $test<br/>Try failure, retry and empty results"]
+    review --> verdict{"Parent · $verify<br/>R1–R3 proven?"}
+    test --> verdict
+    verdict -->|No| retry["Reopen affected work<br/>Rerun dependent checks"]
+    verdict -->|Yes| done(["Local handoff with proof"])
+```
+
+<details>
+<summary>Acceptance criteria for sessions A–F</summary>
+
 | Round | Session and item | Skill | What must be true before the parent accepts it |
 |---|---|---|---|
 | 1 | A · `plan-review` | `review` | The plan covers the BRD, including empty exports and failed downloads. The API and UI can work independently against the agreed contract. |
@@ -171,6 +231,8 @@ The parent reads the business requirements document (BRD) and the current export
 | 3 | D · `integrate` | `build`, `verify` | After B and C pass, the real endpoint and dashboard work together. A retry retains the filters. |
 | 4 | E · `review` | `review` | A fresh session checks the integrated diff against the BRD and reports concrete defects without editing. |
 | 4 | F · `test` | `test` | A different fresh session exercises the working feature, including an empty result, a failed request and a retry. |
+
+</details>
 
 The parent uses `verify` throughout. It checks evidence before accepting each result, records the handoff and says which requirements remain open. In this example **six assignments run in four rounds, with at most two active at once**. The orchestrator is the parent. If the API contract is still changing, the UI may need to wait for the API instead.
 
@@ -216,6 +278,25 @@ Check pagination, permissions and retry behavior. Do not edit or post.
 
 The reviewer compares the current head with the actual base and follows filters through the request and export handler. A useful finding identifies the trigger, location and consequence. For example, “The retry handler rebuilds the URL without the paid filter. After one failed request, retry exports unpaid orders too.” The reviewer should include the actual file and line and distinguish a reproduced failure from a suspected one.
 
+```mermaid
+flowchart TD
+    start{"What was requested?"}
+    start -->|Review PR #88 only| read["$review · Compare base and head against #42"]
+    read --> findings(["Report findings in chat and stop"])
+    start -->|Managed acceptance| checkout["Parent selects the integrated checkout"]
+    checkout --> r["Fresh $review · Trace the diff"]
+    checkout --> t["Fresh $test · Retry a failed export"]
+    r --> evidence{"Parent · $verify results<br/>Does retry preserve filters?"}
+    t --> evidence
+    evidence -->|Yes| accept(["Accept both checks and proceed to delivery"])
+    evidence -->|No| reject["Reject the failed attempt and settle active work"]
+    reject --> limit{"Retry limit reached?"}
+    limit -->|Yes| stop(["Stop and report unresolved evidence"])
+    limit -->|No| reopen["Reopen UI work and keep the accepted API"]
+    reopen --> fix["$build · Fix retry, then repeat integration"]
+    fix --> checkout
+```
+
 For a managed run, suppose F reproduces this defect after E finished reviewing. The parent rejects the failed test attempt with the reproduction, lets any active dependent work settle and reopens `ui`. That requeues integration and downstream checks. The API result can stand if its contract still holds. After the fix, the parent requests fresh review and test sessions on the integrated change. A passing result on the previous checkout cannot close the new attempt.
 
 For an existing PR, you can instead ask `$takeover Fix the confirmed retry bug on PR #88`. After verifying the fix, use `$babysit-pr` to monitor checks and feedback. Ask explicitly before expecting any public review or merge.
@@ -227,6 +308,21 @@ $reconcile-epic Review epic #100 and its child issues. Report only.
 Show which PRs reached main, which need changes and what to do next.
 ```
 
+```mermaid
+flowchart TD
+    epic["$reconcile-epic · Read epic #100 and its children"] --> branch{"On the default branch?"}
+    branch -->|Yes| shipped["Record delivery evidence"]
+    branch -->|Feature branch only| pending["Trace the remaining merge dependency"]
+    branch -->|Open PR| open["Check the diff, CI and review feedback"]
+    shipped --> summary["Report progress and the next blocker"]
+    pending --> summary
+    open --> summary
+    summary --> choice{"What should happen next?"}
+    choice -->|Report only| stop(["Stop without posting"])
+    choice -->|Transfer context| handoff["$handoff · Prepare a session summary"]
+    choice -->|Continue a PR| resume["$takeover · Verify the branch and resume"]
+```
+
 1. `reconcile-epic` follows the linked issues and PRs. A PR merged into a feature branch can still be waiting for delivery to the default branch.
 2. The session checks the current diff, CI and unresolved feedback for each open PR. It separates verified defects from missing checks or pending review.
 3. The parent returns a progress summary and the next dependency to unblock. If you authorize public updates later, `leaving-pr-comments` guides review wording.
@@ -235,6 +331,25 @@ Show which PRs reached main, which need changes and what to do next.
 ### How many sub-agents run?
 
 **The agent judges complexity. The CLI enforces limits on registered assignments.** There is no numeric complexity score, automatic model picker or fixed number of agents per issue.
+
+```mermaid
+flowchart TD
+    task["Read the request and identify observable outcomes"] --> mode{"Requested mode?"}
+    mode -->|One scoped change| direct(["Direct · One session, zero sub-agents"])
+    mode -->|Team lead| small{"One check this turn<br/>and no waiting?"}
+    small -->|Yes| own(["Lead completes that item directly"])
+    small -->|No| split["Group related edits and separate independent outcomes"]
+    mode -->|Managed run| split
+    split --> deps["Give each item an owner, a check and prerequisites"]
+    deps --> managed{"File-backed run?"}
+    managed -->|No| host["Lead schedules authorized work within host limits"]
+    managed -->|Yes| count{"Implementation items?"}
+    count -->|One| single["Queue the implementation item"]
+    count -->|Two or more| plan["Require plan review before implementation"]
+    single --> final["Add independent review and test after implementation"]
+    plan --> final
+    final --> queue(["Dispatch ready items within the goal limits"])
+```
 
 | Decision | Current rule |
 |---|---|
@@ -263,6 +378,26 @@ The CLI checks distinct recorded handles, attempt numbers, dependencies and the 
 Arnstack keeps both final checks in managed runs. [Crew's original review procedure](https://github.com/kirodotdev/KiroCrew/blob/744a5d68bf75f8a4e5f2ab7f3f7e2b6fc5a035b9/src/kiro_crew/builtin_skills/goal-conductor/references/verify-done.md) allows a lighter path for single items and work already reviewed by CI. Use direct mode for a quick fix when you do not need the managed process.
 
 ### Choose how far to take a change
+
+```mermaid
+flowchart TD
+    verified["Verified change"] --> scope{"Requested delivery?"}
+    scope -->|Local| local(["Return changes without pushing"])
+    scope -->|Open only| pr["$file-pr · Open the PR and return its URL"]
+    scope -->|Full stop or full send| gemini["$agy-loop · Fresh Gemini review via Antigravity"]
+    gemini --> result{"Current diff approved?"}
+    result -->|Confirmed issue and rounds left| fix["Parent fixes the issue and reruns checks"]
+    fix --> gemini
+    result -->|Unavailable or unresolved| blocked(["Report the blocker and stop"])
+    result -->|Yes| publish["Publish or update the PR and monitor checks"]
+    publish --> ready{"PR ready?"}
+    ready -->|No| wait["Resolve feedback or wait for CI"]
+    wait -->|Behavior changed| gemini
+    wait -->|CI updated| ready
+    ready -->|Yes| auth{"Merge authorized?"}
+    auth -->|$full-stop| leave(["Leave the PR open for the user"])
+    auth -->|$full-send| merge(["Merge and verify delivery"])
+```
 
 | Chat request | Expected stopping point |
 |---|---|
@@ -401,6 +536,26 @@ If a check fails, the parent records evidence and can reassign the item. Three f
 For small changes, request the skill directly. A managed run always includes separate final checks. Use `arnstack status` for a summary and `arnstack flow brief <id>` for a single assignment. Reserve `--json` and full logs for recovery or investigation.
 
 The budget uses **reported usage**. Supply each incremental count once with `--tokens N` on a plan or result command. Include parent and sub-agent calls, retries and reviews. Unknown usage stays unmeasured. The CLI can pause new starts, but it cannot interrupt an in-flight provider request or enforce a provider billing limit.
+
+```mermaid
+flowchart TD
+    init["Set the goal limit · Economy 1, Balanced 2, Thorough 4<br/>Override with --parallel 1 to 12"] --> state["Read status and reconcile existing sessions"]
+    state --> done{"All assignments accepted?"}
+    done -->|Yes| deliver(["Verify delivery and record the handoff"])
+    done -->|No| budget{"Budget reached?"}
+    budget -->|Yes| pause(["Pause new starts and account for active work"])
+    budget -->|No| slots["Free slots = limit − running − awaiting acceptance"]
+    slots --> ready{"Ready work, free slot<br/>and host capacity?"}
+    ready -->|No| idle["Process reports, wait for completion or surface a blocker"]
+    ready -->|Yes| brief["Send one scoped brief per ready item within capacity"]
+    brief --> handle["Host launches sessions · Parent registers real handles"]
+    handle --> report["Record each result and new token usage once"]
+    report --> verify["Parent checks evidence and accepts, rejects or blocks"]
+    verify --> state
+    idle -->|State changes| state
+```
+
+For example, with `--budget 20000` and 18,500 tokens already recorded, a report with `--tokens 1800` raises the total to 20,300. New starts pause. A running tester can still finish. The parent can record its result and must get authorization before raising the limit.
 
 <details>
 <summary>Agent command reference — plan, assign, verify, retry and finish</summary>
