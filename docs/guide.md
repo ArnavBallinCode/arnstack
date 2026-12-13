@@ -155,6 +155,8 @@ The lead reads the issues and linked PRs. It finds that #42 and #43 both lose th
 
 ![The lead groups issues 42 and 43 together. A plan reviewer checks ownership and can request regrouping. Independent fixes run together before verification.](flows/triage.svg)
 
+[Watch the animation: from problem report to pull request](explainer/issue-triage.html)
+
 | Owner | Skills | Assignment and evidence |
 |---|---|---|
 | Parent acting as team lead | `orchestrator` with the [team-lead rules](../skills/orchestrator/references/team-lead.md), `verify` | Group the issues, check for overlapping files, assign work and reconcile results. |
@@ -178,6 +180,8 @@ The parent reads the business requirements document (BRD) and the current export
 **One possible schedule with two slots** is shown below. The labels A–F identify example sessions. They are not additional agent types or model names.
 
 ![The parent revises a rejected plan. API and UI work run together, then integration, independent review and testing. A defect reopens affected work before handoff.](flows/brd.svg)
+
+[Watch the animation: from requirements to pull request](explainer/optimal-brd-to-production.html)
 
 <details>
 <summary>Acceptance criteria for sessions A–F</summary>

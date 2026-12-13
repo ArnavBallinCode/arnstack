@@ -57,6 +57,11 @@ for (const [i, page] of [...pages, home].entries()) {
         if (!target) throw Error('Unknown guide anchor ' + url)
         return 'href="' + (target === page ? '' : link(target)) + url + '"'
       }
+      if (/^explainer\/[a-z-]+\.html$/.test(url)) {
+        mkdirSync(join(output, 'explainers'), { recursive: true })
+        copyFileSync(join('docs', url), join(output, 'explainers', posix.basename(url)))
+        return 'href="' + root + 'explainers/' + posix.basename(url) + '"'
+      }
       const path = posix.normalize('docs/' + url)
       if (!existsSync(path.split('#')[0])) throw Error('Missing source ' + path)
       return 'href="' + repo + '/blob/main/' + path + '"'
