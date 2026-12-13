@@ -20,7 +20,8 @@
     "licenses/",
     "NOTICE.md",
     "docs/",
-    "test/upstream.json"
+    "test/upstream.json",
+    "!docs/explainer/*.gif"
   ],
   "engines": {
     "node": ">=22.20.0"

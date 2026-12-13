@@ -155,7 +155,9 @@ The lead reads the issues and linked PRs. It finds that #42 and #43 both lose th
 
 ![The lead groups issues 42 and 43 together. A plan reviewer checks ownership and can request regrouping. Independent fixes run together before verification.](flows/triage.svg)
 
-[Watch the animation: from problem report to pull request](explainer/issue-triage.html)
+<iframe data-explainer loading="lazy" title="Animated walk-through: from a problem report to a pull request" src="explainer/issue-triage.html?embed"></iframe>
+
+[Open the animation full screen](explainer/issue-triage.html)
 
 | Owner | Skills | Assignment and evidence |
 |---|---|---|
@@ -181,7 +183,9 @@ The parent reads the business requirements document (BRD) and the current export
 
 ![The parent revises a rejected plan. API and UI work run together, then integration, independent review and testing. A defect reopens affected work before handoff.](flows/brd.svg)
 
-[Watch the animation: from requirements to pull request](explainer/optimal-brd-to-production.html)
+<iframe data-explainer loading="lazy" title="Animated walk-through: from a requirements document to a pull request" src="explainer/brd-to-production.html?embed"></iframe>
+
+[Open the animation full screen](explainer/brd-to-production.html)
 
 <details>
 <summary>Acceptance criteria for sessions A–F</summary>
@@ -651,6 +655,8 @@ echo '{"expectedStarts":1,"events":[{"type":"start","id":"api","attempt":1},{"ty
 To refresh a GitHub install, repeat the npm install command and reinstall the skills in the same scope. To update a checkout installation, pull the desired revision, run `npm ci` and repeat the install in the same scope. If you track Arnstack as a project dependency, commit the manifest and lockfile, configure Dependabot for that directory and rerun the installer after upgrades. A one-off `npx` command does not add a dependency.
 
 Edit `docs/guide.md` and the templates in `site/`. Run `npm run docs:build` to generate `_site/` locally. When a change merges into `main`, the [Pages workflow](../.github/workflows/pages.yml) builds the guide, checks links and publishes the generated artifact directly to GitHub Pages.
+
+The animations live in `docs/explainer/`. Each explainer is a scene file (`brd-to-production.js`, `issue-triage.js`) on the shared `engine.js` and `engine.css`. After editing one, record its README animation again with `npm i --no-save playwright-core` and `node site/record.mjs brd-to-production`. The recorder needs Python with Pillow.
 
 For an npm release, update the package version and lockfile, push the matching `v<version>` tag and manually dispatch the [publish workflow](../.github/workflows/publish.yml) on that tag with npm publishing access configured. It tests the package and checks the version before publishing.
 

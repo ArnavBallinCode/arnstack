@@ -125,7 +125,7 @@ Changes to match arnstack:
 - Replace `$reviewer` with "review".
 - Move the scene 8 caption off the loop line.
 
-The newer files (`explainer/optimal-brd-to-production.html` and `loop-brd-to-production.svg`) are linked from the README. The original is the one that carries the five leads and the automatic loop.
+**Status: done.** `explainer/brd-to-production.html` was rewritten on a shared engine (`explainer/engine.js`) to show only what arnstack does today. A team lead appears only when an area needs one. Review and test are fresh sessions. The production loop, security review, deploy and cheaper models are drawn as planned. `issue-triage.html` uses the same engine, and the old `optimal-brd-to-production.html` redirects to the new page. The README shows both as GIFs recorded by `site/record.mjs`.
 
 ## 10. Next steps
 

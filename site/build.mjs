@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync } from 'node:fs'
+import { readFileSync, mkdirSync, writeFileSync, copyFileSync, rmSync, existsSync, readdirSync } from 'node:fs'
 import { join, posix } from 'node:path'
 import { marked } from 'marked'
 
@@ -29,6 +29,10 @@ for (const family of ['inter', 'jetbrains-mono']) {
   copyFileSync(join(dir, 'files', family + '-latin-wght-normal.woff2'), join(output, family + '.woff2'))
   copyFileSync(join(dir, 'LICENSE'), join(output, family + '-license.txt'))
 }
+mkdirSync(join(output, 'explainers'))
+for (const file of readdirSync('docs/explainer')) {
+  if (/\.(html|js|css)$/.test(file)) copyFileSync(join('docs/explainer', file), join(output, 'explainers', file))
+}
 copyFileSync('licenses/portfolio.txt', join(output, 'portfolio-license.txt'))
 const github = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.74-1.56-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.82 0c2.22-1.5 3.2-1.19 3.2-1.19.63 1.6.23 2.78.11 3.07.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.02c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>'
 const home = {
@@ -58,18 +62,23 @@ for (const [i, page] of [...pages, home].entries()) {
         return 'href="' + (target === page ? '' : link(target)) + url + '"'
       }
       if (/^explainer\/[a-z-]+\.html$/.test(url)) {
-        mkdirSync(join(output, 'explainers'), { recursive: true })
-        copyFileSync(join('docs', url), join(output, 'explainers', posix.basename(url)))
+        if (!existsSync(join('docs', url))) throw Error('Missing explainer ' + url)
         return 'href="' + root + 'explainers/' + posix.basename(url) + '"'
       }
       const path = posix.normalize('docs/' + url)
       if (!existsSync(path.split('#')[0])) throw Error('Missing source ' + path)
       return 'href="' + repo + '/blob/main/' + path + '"'
     })
-    .replace(/<img src="([^"]+)"([^>]+)>/g, (_, file, attrs) => {
+    .replace(/<iframe ([^>]*)src="explainer\/([a-z-]+\.html)\?embed"/g, (_, attrs, file) => {
+      if (!existsSync(join('docs/explainer', file))) throw Error('Missing explainer ' + file)
+      return '<iframe ' + attrs + 'src="' + root + 'explainers/' + file + '?embed"'
+    })
+    .replace(/(<a href="[^"]+">)?<img src="([^"]+)"([^>]+)>/g, (_, anchor, file, attrs) => {
       mkdirSync(join(output, file, '..'), { recursive: true })
       copyFileSync(join('docs', file), join(output, file))
-      return '<a class="diagram" href="' + root + file + '"><img loading="lazy" src="' + root + file + '"' + attrs + '></a>'
+      const img = '<img loading="lazy" src="' + root + file + '"' + attrs + '>'
+      // An image that already links to a page, such as an animation, keeps its link.
+      return anchor ? anchor.replace('<a ', '<a class="diagram" ') + img : '<a class="diagram" href="' + root + file + '">' + img + '</a>'
     })
     .replaceAll('<table>', '<div class="table"><table>').replaceAll('</table>', '</table></div>')
   const arrow = (n, label) => pages[n] ? '<a href="' + link(pages[n]) + '"><small>' + label + '</small>' + pages[n].title + '</a>' : '<span></span>'

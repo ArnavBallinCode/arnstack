@@ -35,7 +35,7 @@ test('packed archive contains original commands, orchestrator, references and up
   for (const [, alt, image] of diagrams) {
     const path = 'docs/' + image
     assert.ok(files.has(path), path)
-    assert.ok(alt.trim() && read(path).includes('<desc id="desc">'), path)
+    assert.ok(alt.trim() && /<desc[ >]/.test(read(path)), path)
   }
   for (const name of catalog) {
     assert.ok(files.has(`skills/${name}/SKILL.md`), name)

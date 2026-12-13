@@ -12,7 +12,13 @@ test('the README and generated guide resolve pages, diagrams and anchors under /
   assert.match(home, /Your software<br><em>factory/)
   assert.doesNotMatch(home, /npm install -g/)
   assert.match(readFileSync('_site/quick-start/index.html', 'utf8'), /arnstack install --global/)
-  for (const file of ['issue-triage', 'optimal-brd-to-production']) assert.ok(existsSync('_site/explainers/' + file + '.html'))
+  for (const file of ['issue-triage', 'brd-to-production', 'optimal-brd-to-production']) assert.ok(existsSync('_site/explainers/' + file + '.html'))
+  for (const file of ['engine.js', 'engine.css', 'issue-triage.js', 'brd-to-production.js']) assert.ok(existsSync('_site/explainers/' + file))
+  for (const file of ['brd-to-production', 'issue-triage']) {
+    assert.match(home, new RegExp('<iframe data-explainer[^>]*src="\\./explainers/' + file + '\\.html\\?embed"'))
+    assert.ok(readFileSync('README.md', 'utf8').includes('docs/explainer/' + file + '.gif'))
+    assert.match(readFileSync('_site/workflows/index.html', 'utf8'), new RegExp('<iframe data-explainer[^>]*src="\\.\\./explainers/' + file + '\\.html\\?embed"'))
+  }
   const check = (url, from) => {
     if (url.origin !== base.origin || url.href === base.origin + '/') return
     assert.ok(url.pathname.startsWith(base.pathname), from + ' links outside the project at ' + url)

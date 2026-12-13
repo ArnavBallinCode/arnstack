@@ -14,6 +14,14 @@ window.addEventListener('storage', event => {
   if (event.key === 'theme') setDark(event.newValue === 'dark')
 })
 
+// Embedded explainers report their height so the frame fits them.
+addEventListener('message', event => {
+  if (event.origin !== location.origin || typeof event.data?.arnstackHeight !== 'number') return
+  for (const frame of document.querySelectorAll('iframe[data-explainer]')) {
+    if (frame.contentWindow === event.source) frame.style.height = Math.ceil(event.data.arnstackHeight) + 'px'
+  }
+})
+
 const menu = document.querySelector('nav details')
 const mobile = matchMedia('(max-width: 780px)')
 function resize() { if (menu) menu.open = !mobile.matches }

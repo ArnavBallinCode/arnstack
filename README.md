@@ -2,6 +2,8 @@
 
 24 skills for planning, building, reviewing and shipping software with coding agents. Works with Codex, Claude Code and Antigravity.
 
+[![Animated diagram: a BRD is planned in phases and checked by a fresh reviewer. Sub-agents build, the orchestrator verifies each report, fresh sessions review and test, and each phase ships as one pull request.](docs/explainer/brd-to-production.gif)](https://angarkar.tech/arnstack/explainers/brd-to-production.html)
+
 [Arnstack](https://angarkar.tech/arnstack/) · [Quick start](https://angarkar.tech/arnstack/quick-start/) · [Workflow diagrams](https://angarkar.tech/arnstack/workflows/) · [CLI reference](https://angarkar.tech/arnstack/commands/)
 
 ## Install
@@ -64,6 +66,10 @@ Restart your agent session and try `$debug Fix issue #42 and add a regression te
 | Test sub-agent | Exercises the integrated result and reports evidence. |
 
 ## Workflows
+
+[![Animated diagram: one small bug stays in one session. Several issues go to the orchestrator, which groups them, has the plan checked, gives each group a helper, verifies the evidence and asks fresh sessions to review and test before a pull request.](docs/explainer/issue-triage.gif)](https://angarkar.tech/arnstack/explainers/issue-triage.html)
+
+Click an animation to step through it on the docs site.
 
 | Goal | Ask your agent |
 |---|---|
