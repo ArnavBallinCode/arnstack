@@ -1,4 +1,4 @@
-// Share the portfolio preference across pages on angarkar.tech.
+// Share the theme preference across pages of this guide.
 const theme = document.querySelector('#theme')
 function setDark(dark) {
   document.documentElement.classList.toggle('dark', dark)

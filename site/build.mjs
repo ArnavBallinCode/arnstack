@@ -3,7 +3,7 @@ import { join, posix } from 'node:path'
 import { marked } from 'marked'
 
 const repo = 'https://github.com/ArnavBallinCode/arnstack'
-const base = 'https://angarkar.tech/arnstack/'
+const base = 'https://fossasia.github.io/arnstack/'
 const routes = {
   'Quick start': 'quick-start', Architecture: 'architecture', 'Everyday workflows': 'workflows',
   'Skill catalog': 'skills', 'Command reference': 'commands', 'Privacy and storage': 'privacy',

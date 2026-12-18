@@ -5,7 +5,7 @@ import test from 'node:test'
 
 test('the README and generated guide resolve pages, diagrams and anchors under /arnstack/', () => {
   execFileSync(process.execPath, ['site/build.mjs'])
-  const base = new URL('https://angarkar.tech/arnstack/')
+  const base = new URL('https://fossasia.github.io/arnstack/')
   const pages = readdirSync('_site', { recursive: true }).filter(path => path.endsWith('index.html'))
   assert.equal(pages.length, 9)
   const home = readFileSync('_site/index.html', 'utf8')
@@ -30,7 +30,7 @@ test('the README and generated guide resolve pages, diagrams and anchors under /
       check(new URL(ref, new URL(path, base)), path)
     }
   }
-  for (const [, ref] of readFileSync('README.md', 'utf8').matchAll(/\]\((https:\/\/angarkar\.tech\/[^)]+)\)/g)) {
+  for (const [, ref] of readFileSync('README.md', 'utf8').matchAll(/\]\((https:\/\/fossasia\.github\.io\/arnstack\/[^)]+)\)/g)) {
     check(new URL(ref), 'README.md')
   }
 })

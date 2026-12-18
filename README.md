@@ -2,7 +2,7 @@
 
 24 skills for planning, building, reviewing and shipping software with coding agents. Works with Codex, Claude Code and Antigravity.
 
-[Arnstack](https://angarkar.tech/arnstack/) · [Quick start](https://angarkar.tech/arnstack/quick-start/) · [Workflow diagrams](https://angarkar.tech/arnstack/workflows/) · [CLI reference](https://angarkar.tech/arnstack/commands/)
+[Arnstack](https://fossasia.github.io/arnstack/) · [Quick start](https://fossasia.github.io/arnstack/quick-start/) · [Workflow diagrams](https://fossasia.github.io/arnstack/workflows/) · [CLI reference](https://fossasia.github.io/arnstack/commands/)
 
 ## Install
 
@@ -21,7 +21,7 @@ Restart your agent session and try `$debug Fix issue #42 and add a regression te
 | Only selected projects | Skip the global skills install. Run `arnstack setup` in each chosen repo. |
 | One project without a global CLI | `npx --yes github:ArnavBallinCode/arnstack setup` |
 
-[Using multiple projects and updating skills](https://angarkar.tech/arnstack/quick-start/#use-multiple-projects)
+[Using multiple projects and updating skills](https://fossasia.github.io/arnstack/quick-start/#use-multiple-projects)
 
 ## Skills
 
@@ -67,13 +67,13 @@ Restart your agent session and try `$debug Fix issue #42 and add a regression te
 
 | Goal | Ask your agent |
 |---|---|
-| [Fix an issue](https://angarkar.tech/arnstack/workflows/#fix-an-issue-and-open-a-pr) | `$debug Fix #42, verify it and use $file-pr.` |
-| [Group issues](https://angarkar.tech/arnstack/workflows/#triage-several-issues-with-a-team-lead) | `$orchestrator Use team-lead mode for #42, #43 and #57.` |
-| [Build a feature](https://angarkar.tech/arnstack/workflows/#build-a-feature-from-a-brd) | `$orchestrator Implement BRD.md with two slots. Keep it local.` |
-| [Ship a BRD in phases](https://angarkar.tech/arnstack/workflows/#ship-a-large-brd-phase-by-phase) | `$orchestrator Implement BRD.md in phases. Track it on GitHub and use $full-stop per phase.` |
-| [Review a PR](https://angarkar.tech/arnstack/workflows/#review-a-pr-and-handle-a-failed-check) | `$review Check PR #88 against #42. Report only.` |
-| [Resume an epic](https://angarkar.tech/arnstack/workflows/#resume-a-half-finished-epic) | `$reconcile-epic Check #100 and list blockers.` |
-| [Prepare or merge](https://angarkar.tech/arnstack/workflows/#choose-how-far-to-take-a-change) | `$full-stop` leaves the PR open. `$full-send` authorizes merging. |
-| [Switch sessions](https://angarkar.tech/arnstack/workflows/#switch-sessions-or-providers) | `$handoff Summarize this session for the next agent.` |
+| [Fix an issue](https://fossasia.github.io/arnstack/workflows/#fix-an-issue-and-open-a-pr) | `$debug Fix #42, verify it and use $file-pr.` |
+| [Group issues](https://fossasia.github.io/arnstack/workflows/#triage-several-issues-with-a-team-lead) | `$orchestrator Use team-lead mode for #42, #43 and #57.` |
+| [Build a feature](https://fossasia.github.io/arnstack/workflows/#build-a-feature-from-a-brd) | `$orchestrator Implement BRD.md with two slots. Keep it local.` |
+| [Ship a BRD in phases](https://fossasia.github.io/arnstack/workflows/#ship-a-large-brd-phase-by-phase) | `$orchestrator Implement BRD.md in phases. Track it on GitHub and use $full-stop per phase.` |
+| [Review a PR](https://fossasia.github.io/arnstack/workflows/#review-a-pr-and-handle-a-failed-check) | `$review Check PR #88 against #42. Report only.` |
+| [Resume an epic](https://fossasia.github.io/arnstack/workflows/#resume-a-half-finished-epic) | `$reconcile-epic Check #100 and list blockers.` |
+| [Prepare or merge](https://fossasia.github.io/arnstack/workflows/#choose-how-far-to-take-a-change) | `$full-stop` leaves the PR open. `$full-send` authorizes merging. |
+| [Switch sessions](https://fossasia.github.io/arnstack/workflows/#switch-sessions-or-providers) | `$handoff Summarize this session for the next agent.` |
 
-[Full guide](https://angarkar.tech/arnstack/) · [Privacy](https://angarkar.tech/arnstack/privacy/) · [License](LICENSE) · [Credits](NOTICE.md)
+[Full guide](https://fossasia.github.io/arnstack/) · [Privacy](https://fossasia.github.io/arnstack/privacy/) · [License](LICENSE) · [Credits](NOTICE.md)
